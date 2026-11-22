@@ -6,6 +6,7 @@ declare global {
   interface Window {
     posthog?: {
       capture: (eventName: string, properties?: Record<string, unknown>) => void;
+      register?: (properties: Record<string, unknown>) => void;
     };
   }
 }
@@ -92,6 +93,89 @@ export function trackPreviewLogo(
   props: { x: number; y: number; tamanho: number },
 ): void {
   captureSafe('preview_logo', { acao, x: props.x, y: props.y, tamanho: props.tamanho });
+}
+
+const IN_APP_UA = /FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly/i;
+
+/** Navegador embutido de app (Instagram, Facebook, Line, TikTok). */
+export function isInAppBrowser(ua: string): boolean {
+  return IN_APP_UA.test(ua);
+}
+
+/** Super propriedade in_app: vai em todo evento seguinte, inclusive pageview. */
+export function registerInApp(ua: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (window.posthog && typeof window.posthog.register === 'function') {
+      window.posthog.register({ in_app: isInAppBrowser(ua) });
+    }
+  } catch {
+    // Analytics nunca deve quebrar o fluxo da aplicação
+  }
+}
+
+/** Toque/clique na grade: livre=true selecionou area, livre=false caiu em espaco ocupado. */
+export function trackAreaTocada(props: { livre: boolean }): void {
+  captureSafe('area_tocada', { livre: props.livre });
+}
+
+export const ERRO_JS_MSG_MAX = 200;
+export const ERRO_JS_MAX_POR_CARGA = 5;
+
+export type ErroJsTipo = 'error' | 'rejection';
+
+export interface ErroJsProps {
+  msg: string;
+  src: string;
+  linha: number;
+  tipo: ErroJsTipo;
+}
+
+const EMAIL_RE = /[^\s@'"<>]+@[^\s@'"<>]+\.[^\s@'"<>]+/g;
+const URL_QUERY_RE = /[?#][^\s'"<>)]*/g;
+
+/** So o pathname do arquivo, sem origem, query ou hash. */
+export function errorSourcePath(src: string): string {
+  if (!src) return '';
+  try {
+    return new URL(src, 'http://local').pathname;
+  } catch {
+    return '';
+  }
+}
+
+/** Monta as props do erro_js sem e-mail e sem query de URL na mensagem. */
+export function buildErroJsProps(msg: string, src: string, linha: number, tipo: ErroJsTipo): ErroJsProps {
+  const clean = String(msg)
+    .replace(EMAIL_RE, '[email]')
+    .replace(URL_QUERY_RE, '')
+    .slice(0, ERRO_JS_MSG_MAX);
+  return { msg: clean, src: errorSourcePath(src), linha: Number.isFinite(linha) ? linha : 0, tipo };
+}
+
+function rejectionMessage(reason: unknown): string {
+  if (reason instanceof Error) return reason.message;
+  return typeof reason === 'string' ? reason : 'rejection';
+}
+
+/** Escuta erros globais (ate ERRO_JS_MAX_POR_CARGA). Devolve a funcao que remove os listeners. */
+export function installErrorTracking(): () => void {
+  if (typeof window === 'undefined') return () => {};
+  let sent = 0;
+  const send = (props: ErroJsProps) => {
+    if (sent >= ERRO_JS_MAX_POR_CARGA) return;
+    sent += 1;
+    captureSafe('erro_js', { ...props });
+  };
+  const onError = (e: ErrorEvent) => send(buildErroJsProps(e.message, e.filename, e.lineno, 'error'));
+  const onRejection = (e: PromiseRejectionEvent) =>
+    send(buildErroJsProps(rejectionMessage(e.reason), '', 0, 'rejection'));
+  window.addEventListener('error', onError);
+  window.addEventListener('unhandledrejection', onRejection);
+  return () => {
+    window.removeEventListener('error', onError);
+    window.removeEventListener('unhandledrejection', onRejection);
+  };
 }
 
 export function trackAnuncioPublicado(props: AnuncioPublicadoProps): void {

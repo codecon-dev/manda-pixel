@@ -12,8 +12,35 @@ export function parseVisitorId(cookieValue: string | null | undefined): string |
   return UUID_V4.test(value) ? value : null;
 }
 
+/** Subconjunto do Web Crypto usado aqui (permite mock nos testes). */
+export interface UuidCrypto {
+  randomUUID?: () => string;
+  getRandomValues?: (array: Uint8Array) => Uint8Array;
+}
+
+const UUID_BYTES = 16;
+
+function bytesToUuidV4(bytes: Uint8Array): string {
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+/** UUID v4: randomUUID se existir; senao getRandomValues; senao Math.random. */
+export function generateUuidV4(source: UuidCrypto | undefined): string {
+  if (source && typeof source.randomUUID === 'function') return source.randomUUID();
+  const bytes = new Uint8Array(UUID_BYTES);
+  if (source && typeof source.getRandomValues === 'function') {
+    source.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < UUID_BYTES; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  return bytesToUuidV4(bytes);
+}
+
 export function newVisitorId(): string {
-  return crypto.randomUUID();
+  return generateUuidV4(typeof crypto === 'undefined' ? undefined : crypto);
 }
 
 /** Usa o cookie se valido; senao gera um id novo (que nao tem reserva de ninguem). */

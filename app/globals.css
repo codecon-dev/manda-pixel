@@ -1,3 +1,23 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Altura de viewport com fallback: 100vh onde dvh nao existe (iOS < 15.4, in-app antigos). */
+@layer utilities {
+  .h-screen-safe {
+    height: 100vh;
+    height: 100dvh;
+  }
+  .max-h-screen-safe {
+    max-height: 100vh;
+    max-height: 100dvh;
+  }
+  .max-h-90-screen-safe {
+    max-height: 90vh;
+    max-height: 90dvh;
+  }
+  .max-h-22-screen-safe {
+    max-height: 22vh;
+    max-height: 22dvh;
+  }
+}

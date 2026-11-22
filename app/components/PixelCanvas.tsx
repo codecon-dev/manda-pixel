@@ -16,6 +16,7 @@ import { selectionStartFromCamera } from '../lib/selection-start.ts';
 import { initialCamera } from '../lib/initial-camera.ts';
 import { trackBlocoSelecionado } from '../lib/analytics';
 import { useCheckoutReturn } from './useCheckoutReturn';
+import { useAreaTocada } from './useAreaTocada';
 import WelcomeCard from './WelcomeCard';
 import ExperimentDay from './ExperimentDay';
 import SharePositionButton from './SharePositionButton';
@@ -1151,6 +1152,8 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus }: Pi
     }
   };
 
+  const reportAreaTocada = useAreaTocada();
+
   const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
     activePointersRef.current.delete(e.pointerId);
 
@@ -1172,6 +1175,7 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus }: Pi
         );
 
         if (clickedBlock) {
+          reportAreaTocada(false);
           if (clickedBlock.state === 'published' && e.pointerType === 'touch') {
             // Toque: primeiro mostra o card com a imagem ampliada e o botão "Visitar site"
             setTouchCard({ block: clickedBlock, screenX: e.clientX, screenY: e.clientY });
@@ -1195,6 +1199,8 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus }: Pi
           const targetW = keepSize ? cur.w : 10;
           const targetH = keepSize ? cur.h : 10;
 
+          const fits = (w: number, h: number) => isAreaFree(blockX, blockY, w, h, blocksRef.current);
+          reportAreaTocada(fits(targetW, targetH) || fits(10, 10) || fits(5, 5));
           if (isAreaFree(blockX, blockY, targetW, targetH, blocksRef.current)) {
             setSelectedArea({ x: blockX, y: blockY, w: targetW, h: targetH });
           } else if (isAreaFree(blockX, blockY, 10, 10, blocksRef.current)) {
@@ -1691,7 +1697,7 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus }: Pi
       <div ref={bottomHudRef} className="absolute bottom-3 inset-x-3 sm:bottom-6 sm:inset-x-6 pb-[env(safe-area-inset-bottom)] pointer-events-none z-20 flex flex-col sm:flex-row items-stretch sm:items-end justify-between gap-3 sm:gap-2.5">
         {/* BOAS-VINDAS NO MOBILE: NO FLUXO DA BARRA INFERIOR, LOGO ACIMA DELA, CENTRO LIVRE */}
         {showWelcome && (
-          <div className="sm:hidden mb-1 pointer-events-auto max-h-[22dvh] flex flex-col animate-in fade-in slide-in-from-bottom-3 duration-200">
+          <div className="sm:hidden mb-1 pointer-events-auto max-h-22-screen-safe flex flex-col animate-in fade-in slide-in-from-bottom-3 duration-200">
             <WelcomeCard compact onDismiss={dismissWelcome} onChooseSpace={chooseSpaceFromWelcome} />
           </div>
         )}

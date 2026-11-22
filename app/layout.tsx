@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { SITE_URL } from "@/app/lib/constants";
+import AnalyticsBoot from "@/app/components/AnalyticsBoot";
 
 const SITE_NAME = "Manda Pixel";
 const SITE_DESCRIPTION = "1.000.000 de pixels por R$ 1 cada. Anuncie seu projeto ou marca na grade.";
@@ -49,7 +50,10 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="bg-stone-50 text-gray-800">{children}</body>
+      <body className="bg-stone-50 text-gray-800">
+        <AnalyticsBoot />
+        {children}
+      </body>
     </html>
   );
 }

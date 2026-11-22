@@ -40,7 +40,7 @@ export default function HomeClient({ focus }: { focus?: GridFocus }) {
   }, [fetchGrid]);
 
   return (
-    <main className="relative w-full h-dvh overflow-hidden bg-stone-100">
+    <main className="relative w-full h-screen-safe overflow-hidden bg-stone-100">
       <PixelCanvas blocks={blocks} stats={stats} onRefresh={fetchGrid} focus={focus} />
     </main>
   );

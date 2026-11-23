@@ -21,6 +21,7 @@ import WelcomeCard from './WelcomeCard';
 import ExperimentDay from './ExperimentDay';
 import SharePositionButton from './SharePositionButton';
 import { useFocusSelection } from './useFocusSelection';
+import { useQuickPick } from './useQuickPick';
 import { getHandlePositions, hitTestHandles, HANDLE_CORNER_SIZE_PX } from '../lib/resize-handles.ts';
 import { AD_LAYER_MAX_ZOOM } from '../lib/constants.ts';
 import { buildAdLayer, drawAdBlock, loadAdImages, type AdImages } from '../lib/ad-layer-cache.ts';
@@ -1349,29 +1350,23 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus }: Pi
   }, []);
 
   const handleOpenBuyPanel = useCallback(() => {
-    if (selectedAreaRef.current) {
-      trackBlocoSelecionado({
-        pixels: selectedAreaRef.current.w * selectedAreaRef.current.h,
-        x: selectedAreaRef.current.x,
-        y: selectedAreaRef.current.y,
-      });
-    }
+    const cur = selectedAreaRef.current;
+    if (cur) trackBlocoSelecionado({ pixels: cur.w * cur.h, x: cur.x, y: cur.y, origem: 'grade' });
     setBuyPanelOpen(true);
   }, []);
 
-  // Ação principal: Botão CTA "Comprar pixels"
+  const openBuyPanelDirect = useCallback(() => setBuyPanelOpen(true), []);
+  const quickPick = useQuickPick({ blocksRef, selectedAreaRef, setSelectedArea, animateTo: smoothAnimateTo, openBuyPanel: openBuyPanelDirect });
+
+  // Ação principal: Botão CTA "Comprar pixels" (sem seleção: atalho de 1 toque até o painel)
   const handleCtaBuyPixels = useCallback(() => {
-    if (!selectedAreaRef.current) {
-      const start = selectionStartFromCamera(cameraRef.current, 10, 10);
-      const freeArea = findFreeBlockNear(start.x, start.y, 10, 10, blocksRef.current);
-      setSelectedArea(freeArea);
-      const centerX = freeArea.x + freeArea.w / 2;
-      const centerY = freeArea.y + freeArea.h / 2;
-      smoothAnimateTo(centerX, centerY, 2.4, 450);
-    } else {
-      handleOpenBuyPanel();
-    }
-  }, [smoothAnimateTo, handleOpenBuyPanel]);
+    if (selectedAreaRef.current) return handleOpenBuyPanel();
+    if (quickPick()) return;
+    const start = selectionStartFromCamera(cameraRef.current, 10, 10);
+    const freeArea = findFreeBlockNear(start.x, start.y, 10, 10, blocksRef.current);
+    setSelectedArea(freeArea);
+    smoothAnimateTo(freeArea.x + freeArea.w / 2, freeArea.y + freeArea.h / 2, 2.4, 450);
+  }, [smoothAnimateTo, handleOpenBuyPanel, quickPick]);
 
   const chooseSpaceFromWelcome = useCallback(() => {
     handleCtaBuyPixels();

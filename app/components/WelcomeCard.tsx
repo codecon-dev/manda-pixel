@@ -1,3 +1,5 @@
+import { isInAppBrowser } from '../lib/analytics';
+
 const LINK_CLASS =
   'text-brand-purple font-semibold underline underline-offset-2 hover:text-brand-purpleDark rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-purple';
 
@@ -7,6 +9,16 @@ type WelcomeCardProps = {
   /** compact: banner curto do mobile (titulo, 2 linhas, Escolher espaco e fechar). */
   compact?: boolean;
 };
+
+/** So no navegador embutido (Instagram/Facebook): como sair dele se travar. O card so monta no cliente. */
+function InAppHint({ className = '' }: { className?: string }) {
+  if (typeof navigator === 'undefined' || !isInAppBrowser(navigator.userAgent)) return null;
+  return (
+    <p className={`text-xs leading-snug text-stone-700 text-pretty ${className}`}>
+      Abriu pelo Instagram? Se travar, toque em ⋯ e em Abrir no navegador.
+    </p>
+  );
+}
 
 /** Banner curto do mobile: titulo em 1 linha, ate 2 linhas de texto, CTA e fechar sempre visiveis (sem scroll). */
 function CompactWelcome({ onDismiss, onChooseSpace }: Omit<WelcomeCardProps, 'compact'>) {
@@ -33,6 +45,7 @@ function CompactWelcome({ onDismiss, onChooseSpace }: Omit<WelcomeCardProps, 'co
           Escolher espaço
         </button>
       </div>
+      <InAppHint className="text-right" />
     </div>
   );
 }
@@ -110,6 +123,7 @@ export default function WelcomeCard({ onDismiss, onChooseSpace, compact = false 
           Ver meu logo na grade antes de comprar
         </a>
       </p>
+      <InAppHint className="mt-1 text-right" />
     </div>
   );
 }

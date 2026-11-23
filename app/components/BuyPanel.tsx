@@ -148,8 +148,17 @@ export default function BuyPanel({
           <div className="p-3.5 bg-stone-50 rounded-2xl border border-stone-200 space-y-3">
             <div className="flex justify-between items-center text-stone-700">
               <span>Posição no mapa:</span>
-              <span className="font-mono font-bold text-stone-900">
-                X: {selection.x}, Y: {selection.y}
+              <span className="flex items-center gap-2">
+                <span className="font-mono font-bold text-stone-900">
+                  X: {selection.x}, Y: {selection.y}
+                </span>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-2 py-1 rounded-lg text-brand-purple font-semibold underline underline-offset-2 hover:text-brand-purpleDark hover:bg-stone-100 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-purple"
+                >
+                  Trocar lugar
+                </button>
               </span>
             </div>
 

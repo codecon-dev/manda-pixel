@@ -15,6 +15,8 @@ export interface BlocoSelecionadoProps {
   pixels: number;
   x: number;
   y: number;
+  /** grade: escolheu na grade e tocou Continuar. atalho: 1 toque em Escolher espaco / Comprar pixels. */
+  origem: 'grade' | 'atalho';
 }
 
 export interface CheckoutIniciadoProps {
@@ -52,6 +54,7 @@ export function trackBlocoSelecionado(props: BlocoSelecionadoProps): void {
     pixels: props.pixels,
     x: props.x,
     y: props.y,
+    origem: props.origem,
   });
 }
 

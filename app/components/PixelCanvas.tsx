@@ -1362,10 +1362,14 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus }: Pi
   const handleCtaBuyPixels = useCallback(() => {
     if (selectedAreaRef.current) return handleOpenBuyPanel();
     if (quickPick()) return;
-    const start = selectionStartFromCamera(cameraRef.current, 10, 10);
-    const freeArea = findFreeBlockNear(start.x, start.y, 10, 10, blocksRef.current);
+    // Fallback (quickPick sem vaga): ainda assim seleciona um 5x5 e abre o painel.
+    const start = selectionStartFromCamera(cameraRef.current, BLOCK_SIZE, BLOCK_SIZE);
+    const freeArea = findFreeBlockNear(start.x, start.y, BLOCK_SIZE, BLOCK_SIZE, blocksRef.current);
+    selectedAreaRef.current = freeArea;
     setSelectedArea(freeArea);
     smoothAnimateTo(freeArea.x + freeArea.w / 2, freeArea.y + freeArea.h / 2, 2.4, 450);
+    trackBlocoSelecionado({ pixels: freeArea.w * freeArea.h, x: freeArea.x, y: freeArea.y, origem: 'atalho' });
+    setBuyPanelOpen(true);
   }, [smoothAnimateTo, handleOpenBuyPanel, quickPick]);
 
   const chooseSpaceFromWelcome = useCallback(() => {
@@ -1480,7 +1484,7 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus }: Pi
 
             {/* Pílula de presença ao vivo */}
             <div
-              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-950 text-[11px] font-semibold whitespace-nowrap shrink-0"
+              className="inline-flex max-[374px]:hidden items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-950 text-[11px] font-semibold whitespace-nowrap shrink-0"
               title={`${onlineCount} pessoas conectadas agora`}
             >
               <span className="relative flex h-2 w-2 shrink-0">
@@ -1515,12 +1519,14 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus }: Pi
             </a>
             <button
               onClick={handleCtaBuyPixels}
-              className="hidden sm:inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl bg-brand-purple hover:bg-brand-purpleDark text-white font-bold transition shadow-sm text-xs active:scale-95 whitespace-nowrap shrink-0"
+              aria-label="Comprar pixels"
+              className="relative inline-flex items-center gap-1.5 min-h-10 sm:min-h-0 px-3 py-1.5 rounded-xl bg-brand-yellow text-brand-purpleDark sm:bg-brand-purple sm:hover:bg-brand-purpleDark sm:text-white font-bold transition shadow-sm text-xs active:scale-95 whitespace-nowrap shrink-0 before:absolute before:-inset-1 before:content-[''] sm:before:hidden"
             >
-              <svg className="w-3.5 h-3.5 text-brand-yellow shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-3.5 h-3.5 sm:text-brand-yellow shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
               </svg>
-              <span>Comprar pixels</span>
+              <span className="sm:hidden">Comprar</span>
+              <span className="hidden sm:inline">Comprar pixels</span>
               <span className="hidden sm:inline text-brand-yellow font-semibold">• R$ 1/px</span>
             </button>
           </div>

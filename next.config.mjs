@@ -35,6 +35,7 @@ const nextConfig = {
     // sharp carrega o binário de @img/* por caminho dinâmico; garante que vá para o standalone
     outputFileTracingIncludes: {
       '/api/orders': ['./node_modules/sharp/**/*', './node_modules/@img/**/*'],
+      '/og/home': ['./node_modules/sharp/**/*', './node_modules/@img/**/*'],
     },
   },
   async headers() {

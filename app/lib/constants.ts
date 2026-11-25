@@ -88,6 +88,9 @@ export const CLUSTER_LINK_DISTANCE = 50;
 // Margem em volta do aglomerado (fração do lado) e piso de zoom: 4 px de tela por pixel (bloco 5x5 = 20 px)
 export const INITIAL_CAMERA_MARGIN = 0.12;
 export const INITIAL_CAMERA_MIN_ZOOM = 4;
+// og:image da home: recorte quadrado do aglomerado principal, margem (fração do lado) e lado mínimo em px de grade
+export const OG_CROP_MARGIN = 0.1;
+export const OG_CROP_MIN_SIDE = 200;
 // Altura (px de tela) do header flutuante da home que cobre o topo da grade (no celular a 2a linha quebra em 3)
 export const HOME_HEADER_INSET = 124;
 export const HOME_HEADER_INSET_MOBILE = 180;

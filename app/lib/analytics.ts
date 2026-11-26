@@ -117,6 +117,35 @@ export function registerInApp(ua: string): void {
   }
 }
 
+export const ATTRIBUTION_KEYS = ['ref', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content'] as const;
+export const ATTRIBUTION_VALUE_MAX = 100;
+const ATTRIBUTION_VALUE_RE = /^[A-Za-z0-9._-]+$/;
+
+/** Le ref e utm_* da query. So valores presentes, cortados em ATTRIBUTION_VALUE_MAX e no formato seguro. */
+export function parseAttribution(search: string): Record<string, string> {
+  const params = new URLSearchParams(search);
+  const result: Record<string, string> = {};
+  for (const key of ATTRIBUTION_KEYS) {
+    const value = (params.get(key) ?? '').slice(0, ATTRIBUTION_VALUE_MAX);
+    if (value && ATTRIBUTION_VALUE_RE.test(value)) result[key] = value;
+  }
+  return result;
+}
+
+/** Super propriedades de origem (persistentes): sem ref/utm na URL, mantem a ultima registrada. */
+export function registerAttribution(search: string): void {
+  if (typeof window === 'undefined') return;
+  const attribution = parseAttribution(search);
+  if (Object.keys(attribution).length === 0) return;
+  try {
+    if (window.posthog && typeof window.posthog.register === 'function') {
+      window.posthog.register(attribution);
+    }
+  } catch {
+    // Analytics nunca deve quebrar o fluxo da aplicação
+  }
+}
+
 /** Toque/clique na grade: livre=true selecionou area, livre=false caiu em espaco ocupado. */
 export function trackAreaTocada(props: { livre: boolean }): void {
   captureSafe('area_tocada', { livre: props.livre });

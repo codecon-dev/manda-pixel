@@ -2,6 +2,8 @@
 
 // PostHog Analytics Client Helper
 
+import { MAX_ORDER_PIXELS } from './order-limits.ts';
+
 declare global {
   interface Window {
     posthog?: {
@@ -72,11 +74,57 @@ export interface CheckoutErroProps {
   pixels: number;
 }
 
+export type MotivoErro =
+  | 'rede'
+  | 'limite_taxa'
+  | 'area_ocupada'
+  | 'teto_pedido'
+  | 'recusado'
+  | 'servidor'
+  | 'gateway'
+  | 'outro';
+
+const HTTP_BAD_REQUEST = 400;
+const HTTP_CONFLICT = 409;
+const HTTP_TOO_MANY_REQUESTS = 429;
+const HTTP_INTERNAL_ERROR = 500;
+const HTTP_GATEWAY_STATUSES: readonly number[] = [502, 503, 504];
+
+/** Motivo legivel do erro de checkout, para virar sufixo do nome do evento. */
+export function motivoDoErro(status: number | 'rede', pixels: number): MotivoErro {
+  if (status === 'rede') return 'rede';
+  if (status === HTTP_TOO_MANY_REQUESTS) return 'limite_taxa';
+  if (status === HTTP_CONFLICT) return 'area_ocupada';
+  if (status === HTTP_BAD_REQUEST) return pixels > MAX_ORDER_PIXELS ? 'teto_pedido' : 'recusado';
+  if (status === HTTP_INTERNAL_ERROR) return 'servidor';
+  if (HTTP_GATEWAY_STATUSES.includes(status)) return 'gateway';
+  return 'outro';
+}
+
 export function captureCheckoutError(props: CheckoutErroProps): void {
+  const motivo = motivoDoErro(props.status, props.pixels);
   captureSafe('checkout_erro', {
     status: props.status,
     pixels: props.pixels,
+    motivo,
   });
+  captureSafe(`checkout_erro_${motivo}`, {
+    status: props.status,
+    pixels: props.pixels,
+  });
+}
+
+export type MotivoBloqueioLocal = 'moderacao' | 'sem_imagem';
+
+/** Validacao no navegador barrou o envio: so pixels e o motivo, nada do anuncio. */
+export function captureLocalBlock(props: { pixels: number; motivo: MotivoBloqueioLocal }): void {
+  captureSafe('checkout_bloqueado_local', { pixels: props.pixels, motivo: props.motivo });
+}
+
+/** Painel de compra fechado sem checkout_iniciado. */
+export function capturePanelClosed(props: { pixels: number; comImagem: boolean }): void {
+  const eventName = props.comImagem ? 'painel_fechado_com_imagem' : 'painel_fechado_sem_imagem';
+  captureSafe(eventName, { pixels: props.pixels });
 }
 
 export function trackCheckoutRetorno(props: CheckoutRetornoProps): void {

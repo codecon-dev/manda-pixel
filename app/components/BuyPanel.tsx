@@ -7,6 +7,7 @@ import { trackCheckoutIniciado, captureCheckoutError } from '../lib/analytics';
 import { listMissing } from '../lib/buy-missing';
 import { exceedsOrderLimit, ORDER_LIMIT_MSG } from '../lib/order-limits';
 import { BLOCK_SIZE } from '../lib/constants';
+import { useBuyPanelTracking } from './useBuyPanelTracking';
 
 export interface BuyPanelProps {
   isOpen: boolean;
@@ -52,6 +53,7 @@ export default function BuyPanel({
     });
   }, [title, linkUrl, croppedImage, acceptedTerms]);
   const missing = listMissing(moderation.fieldErrors, Boolean(croppedImage));
+  const tracking = useBuyPanelTracking(isOpen, pixels, Boolean(croppedImage));
 
   const handleCroppedChange = (dataUrl: string | null) => {
     setCroppedImage(dataUrl);
@@ -62,7 +64,11 @@ export default function BuyPanel({
     e.preventDefault();
     setTouched(true);
     setErrorMessage(null);
-    if (!moderation.valid || !croppedImage || isSubmitting) return;
+    if (isSubmitting) return;
+    if (!moderation.valid || !croppedImage) {
+      tracking.trackLocalBlock(croppedImage ? 'moderacao' : 'sem_imagem');
+      return;
+    }
 
     setIsSubmitting(true);
 
@@ -97,6 +103,7 @@ export default function BuyPanel({
       }
 
       // Sucesso na criação da reserva: dispara checkout_iniciado
+      tracking.markCheckoutStarted();
       trackCheckoutIniciado({
         orderId: data.orderId,
         pixels: data.pixels,

@@ -32,8 +32,20 @@ export function clientKey(headers: Headers): string {
     headers.get('cf-connecting-ip')?.trim() ||
     headers.get('x-real-ip')?.trim() ||
     (forwarded ? forwarded.split(',')[0].trim() : '') ||
-    'unknown';
+    UNKNOWN_CLIENT_KEY;
+  if (key === UNKNOWN_CLIENT_KEY) warnUnknownClient(Date.now());
   return key.slice(0, CLIENT_KEY_MAX_LENGTH);
+}
+
+const UNKNOWN_CLIENT_KEY = 'unknown';
+export const UNKNOWN_CLIENT_WARN_INTERVAL_MS = 10 * 60 * 1000;
+let lastUnknownWarnAt: number | null = null;
+
+/** Avisa no log que o proxy nao mandou IP, no maximo uma vez por intervalo. */
+function warnUnknownClient(now: number): void {
+  if (lastUnknownWarnAt !== null && now - lastUnknownWarnAt < UNKNOWN_CLIENT_WARN_INTERVAL_MS) return;
+  lastUnknownWarnAt = now;
+  console.warn('[rate-limit] IP do cliente ausente, chave unknown');
 }
 
 function evict(map: Map<string, WindowEntry>, maxKeys: number, now: number): void {

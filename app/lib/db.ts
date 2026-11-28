@@ -224,6 +224,27 @@ export function createReservedAd(params: CreateReservedAdParams): AdRecord {
   };
 }
 
+/**
+ * Checa colisao e grava a reserva na mesma transacao sincrona (BEGIN IMMEDIATE),
+ * sem intervalo para outro pedido entrar no meio. true = reservou; false = area ja ocupada.
+ */
+export function reserveAreaIfFree(params: CreateReservedAdParams): boolean {
+  const db = getDb();
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    if (!isAreaAvailable(params.x, params.y, params.w, params.h)) {
+      db.exec('ROLLBACK');
+      return false;
+    }
+    createReservedAd(params);
+    db.exec('COMMIT');
+    return true;
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+}
+
 export function getAdByOrderId(orderId: string): AdRecord | null {
   const db = getDb();
   const row = db.prepare(`SELECT * FROM ads WHERE order_id = ?`).get(orderId);

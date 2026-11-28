@@ -4,7 +4,7 @@ import path from 'node:path';
 import {
   getDataDir,
   isAreaAvailable,
-  createReservedAd,
+  reserveAreaIfFree,
   expirePendingByVisitor,
 } from '@/app/lib/db';
 import { exceedsOrderLimit, ORDER_LIMIT_MSG } from '@/app/lib/order-limits';
@@ -178,7 +178,7 @@ async function createOrder(request: NextRequest, visitorId: string): Promise<Nex
 
     const moderationDecision = moderation.moderationStatus === 'review' ? 'review' : 'approved';
 
-    createReservedAd({
+    const reserved = reserveAreaIfFree({
       id: orderId,
       order_id: orderId,
       x,
@@ -193,6 +193,14 @@ async function createOrder(request: NextRequest, visitorId: string): Promise<Nex
       visitor_id: visitorId,
       dominant_ratio: pngDominantRatio(imageBytes),
     });
+    if (!reserved) {
+      // Outro pedido reservou a area durante a chamada ao gateway; o pedido do gateway expira sozinho.
+      fs.rmSync(imageFilePath, { force: true });
+      return NextResponse.json(
+        { error: 'Essa área acabou de ser reservada por outra pessoa. Escolha outro espaço.' },
+        { status: 409 }
+      );
+    }
 
     const responsePayload: CreateOrderResponse = {
       orderId,

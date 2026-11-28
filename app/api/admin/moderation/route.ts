@@ -6,6 +6,7 @@ import {
   rejectAd,
 } from '@/app/lib/moderation-queue';
 import { syncGatewayOrders, syncPendingLocalOrders } from '@/app/lib/gateway-sync';
+import { checkAuth } from '@/app/lib/admin-auth';
 import type {
   ModerationListResponse,
   ModerationActionInput,
@@ -14,23 +15,9 @@ import type {
 
 export const dynamic = 'force-dynamic';
 
-function isAuthorized(request: NextRequest): boolean {
-  const secret = process.env.ADMIN_TOKEN || process.env.MODERATION_KEY;
-  if (!secret) {
-    // Se nenhuma chave estiver configurada no servidor, acesso liberado para administração local
-    return true;
-  }
-
-  const headerKey = request.headers.get('x-admin-key') || request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
-  const urlKey = request.nextUrl.searchParams.get('key');
-
-  return headerKey === secret || urlKey === secret;
-}
-
 export async function GET(request: NextRequest) {
-  if (!isAuthorized(request)) {
-    return NextResponse.json({ error: 'Acesso não autorizado. Informe a chave de moderação.' }, { status: 401 });
-  }
+  const deny = checkAuth(request);
+  if (deny) return deny;
 
   try {
     // Sincroniza com gateway antes de listar
@@ -56,9 +43,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  if (!isAuthorized(request)) {
-    return NextResponse.json({ error: 'Acesso não autorizado. Informe a chave de moderação.' }, { status: 401 });
-  }
+  const deny = checkAuth(request);
+  if (deny) return deny;
 
   try {
     const body: Partial<ModerationActionInput> = await request.json();

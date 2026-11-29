@@ -3,6 +3,7 @@
 // PostHog Analytics Client Helper
 
 import { MAX_ORDER_PIXELS } from './order-limits.ts';
+import type { ImagePrepMotivo } from '../../types/image-prep.ts';
 
 declare global {
   interface Window {
@@ -125,6 +126,23 @@ export function captureLocalBlock(props: { pixels: number; motivo: MotivoBloquei
 export function capturePanelClosed(props: { pixels: number; comImagem: boolean }): void {
   const eventName = props.comImagem ? 'painel_fechado_com_imagem' : 'painel_fechado_sem_imagem';
   captureSafe(eventName, { pixels: props.pixels });
+}
+
+/** Nome do evento carrega o motivo: a tool de métricas só mostra nome e contagem. */
+const IMAGEM_ERRO_EVENTO: Record<ImagePrepMotivo, string> = {
+  formato: 'imagem_erro_formato',
+  leitura: 'imagem_erro_leitura',
+  tamanho: 'imagem_erro_tamanho',
+};
+
+/** Imagem do anúncio preparada no navegador. Só pixels do bloco, nada do arquivo. */
+export function trackImagemPreparada(props: { pixels: number; origem: 'comprimida' | 'texto' }): void {
+  const eventName = props.origem === 'texto' ? 'imagem_texto_gerada' : 'imagem_comprimida';
+  captureSafe(eventName, { pixels: props.pixels });
+}
+
+export function trackImagemErro(props: { pixels: number; motivo: ImagePrepMotivo }): void {
+  captureSafe(IMAGEM_ERRO_EVENTO[props.motivo], { pixels: props.pixels });
 }
 
 export function trackCheckoutRetorno(props: CheckoutRetornoProps): void {

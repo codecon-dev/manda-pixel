@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { cropScale } from '../lib/crop-scale.ts';
 import { dominantColorRatio, BLANK_IMAGE_THRESHOLD } from '../lib/dominant-color.ts';
 import { clampOffset, computeCropRect, defaultCropMode } from '../lib/crop-rect.ts';
 import { CROP_ZOOM_MAX, CROP_ZOOM_MIN, CROP_ZOOM_STEP } from '../lib/constants.ts';
 import type { CropMode, CropOffset, CropRectInput } from '../../types/crop.ts';
 import CropFrame from './CropFrame';
+import AdImagePicker from './AdImagePicker';
 
 const ZERO_OFFSET: CropOffset = { x: 0, y: 0 };
 const CONTAIN_BACKGROUND = '#FFFFFF';
@@ -19,18 +20,18 @@ interface BuyPanelCropProps {
   targetW: number;
   targetH: number;
   onCroppedChange: (dataUrl: string | null) => void;
+  /** Anúncio gerado a partir de texto: o texto digitado. */
+  onTextUsed: (text: string) => void;
   error?: string;
 }
-
-const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5MB
 
 export default function BuyPanelCrop({
   targetW,
   targetH,
   onCroppedChange,
+  onTextUsed,
   error,
 }: BuyPanelCropProps) {
-  const [fileError, setFileError] = useState<string | null>(null);
   const [blankWarning, setBlankWarning] = useState<boolean>(false);
   const [imgObj, setImgObj] = useState<HTMLImageElement | null>(null);
   const [cropZoom, setCropZoom] = useState<number>(1);
@@ -38,7 +39,6 @@ export default function BuyPanelCrop({
   const [cropOffset, setCropOffset] = useState<CropOffset>(ZERO_OFFSET);
   const [cropMode, setCropMode] = useState<CropMode>('cover');
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const cropInput = useCallback(
     (img: HTMLImageElement, zoom: number, offset: CropOffset): CropRectInput => ({
@@ -101,33 +101,11 @@ export default function BuyPanelCrop({
     setCropOffset(ZERO_OFFSET);
   };
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFileError(null);
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-      setFileError('Formato inválido. Envie imagem PNG, JPG ou WebP.');
-      return;
-    }
-
-    if (file.size > MAX_FILE_BYTES) {
-      setFileError('Arquivo muito grande. O limite e de 5MB.');
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        setImgObj(img);
-        setCropZoom(CROP_ZOOM_MIN);
-        setCropOffset(ZERO_OFFSET);
-        setCropMode(defaultCropMode(img.naturalWidth, img.naturalHeight, targetW, targetH));
-      };
-      img.src = reader.result as string;
-    };
-    reader.readAsDataURL(file);
+  const handleImage = (img: HTMLImageElement) => {
+    setImgObj(img);
+    setCropZoom(CROP_ZOOM_MIN);
+    setCropOffset(ZERO_OFFSET);
+    setCropMode(defaultCropMode(img.naturalWidth, img.naturalHeight, targetW, targetH));
   };
 
   const handleRemove = () => {
@@ -137,13 +115,12 @@ export default function BuyPanelCrop({
     setCropZoom(CROP_ZOOM_MIN);
     setCropOffset(ZERO_OFFSET);
     onCroppedChange(null);
-    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <label className="block text-xs font-bold text-stone-900">
+        <label htmlFor="ad-image-file" className="block text-xs font-bold text-stone-900">
           Imagem do anúncio ({targetW}x{targetH} px)
         </label>
         {imgObj && (
@@ -158,22 +135,7 @@ export default function BuyPanelCrop({
       </div>
 
       {!imgObj ? (
-        <div
-          onClick={() => fileInputRef.current?.click()}
-          className="border-2 border-dashed border-stone-300 hover:border-purple-600 bg-stone-50 hover:bg-purple-50/30 rounded-2xl p-5 text-center cursor-pointer transition"
-        >
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            className="hidden"
-            onChange={handleFileSelect}
-          />
-          <div className="text-stone-700 text-xs font-semibold">
-            Clique para selecionar PNG, JPG ou WebP
-          </div>
-          <div className="text-stone-400 text-[11px] mt-1">Até 5MB. Será recortada na proporção {targetW}:{targetH}.</div>
-        </div>
+        <AdImagePicker targetW={targetW} targetH={targetH} onImage={handleImage} onTextUsed={onTextUsed} />
       ) : (
         <div className="bg-stone-50 p-3 rounded-2xl border border-stone-200 space-y-3">
           <div className="flex flex-col items-center gap-2 p-2 bg-stone-900/5 rounded-xl overflow-hidden min-h-[90px]">
@@ -219,8 +181,8 @@ export default function BuyPanelCrop({
         </div>
       )}
 
-      {(fileError || error) && (
-        <p className="text-[11px] text-rose-600 font-medium">{fileError || error}</p>
+      {error && (
+        <p className="text-[11px] text-rose-600 font-medium">{error}</p>
       )}
       {imgObj && blankWarning && (
         <p role="status" className="text-[11px] text-amber-700 font-medium text-pretty">

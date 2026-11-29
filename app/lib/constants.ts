@@ -15,6 +15,16 @@ export const CROP_FRAME_MIN_PX = 120;
 export const CROP_FRAME_MAX_PX = 240;
 export const CROP_FRAME_PX_PER_PIXEL = 4;
 
+// Preparo da imagem no navegador, antes do recorte (regra do produto: PNG/JPG/WebP até 500 KB)
+export const IMAGE_PREP_MAX_BYTES = 500 * 1024;
+export const IMAGE_PREP_MIN_SIDE = 200;
+export const IMAGE_PREP_MAX_SIDE = CROP_MAX_SIDE;
+export const IMAGE_PREP_QUALITIES = [0.85, 0.7, 0.55, 0.4] as const;
+export const IMAGE_PREP_ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
+// Anúncio só com texto: limite de caracteres e cores da marca (tailwind.config.ts)
+export const AD_TEXT_MAX = 20;
+export const AD_TEXT_COLORS = ['#6A3378', '#4F2459', '#FCD953', '#FFFFFF'] as const;
+
 // Upload do anúncio (PNG gerado pelo recorte)
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 // Teto de pixels que o sharp aceita decodificar no upload (protege memória)

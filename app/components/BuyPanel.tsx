@@ -230,6 +230,7 @@ export default function BuyPanel({
             targetW={selection.w}
             targetH={selection.h}
             onCroppedChange={handleCroppedChange}
+            onTextUsed={(text) => setTitle((prev) => (prev.trim() ? prev : text))}
             error={touched ? moderation.fieldErrors.image : undefined}
           />
 

@@ -4,6 +4,7 @@
 
 import { MAX_ORDER_PIXELS } from './order-limits.ts';
 import type { ImagePrepMotivo } from '../../types/image-prep.ts';
+import { gridReadyEventNames, type GridReadyResult } from './grid-ready.ts';
 
 declare global {
   interface Window {
@@ -181,6 +182,12 @@ export function registerInApp(ua: string): void {
   } catch {
     // Analytics nunca deve quebrar o fluxo da aplicação
   }
+}
+
+/** Grade carregou (ms desde o inicio da pagina) ou falhou (etapa). Sem dado pessoal. */
+export function trackGridReady(result: GridReadyResult, inApp: boolean): void {
+  const props = result.ok ? { ms: result.ms, in_app: inApp } : { etapa: result.etapa, in_app: inApp };
+  for (const name of gridReadyEventNames(result, inApp)) captureSafe(name, props);
 }
 
 export const ATTRIBUTION_KEYS = ['ref', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content'] as const;

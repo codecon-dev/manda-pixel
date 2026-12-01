@@ -6,6 +6,7 @@ import { GridBlock, GridStats, GridResponse } from '@/app/lib/db';
 import type { GridFocus } from '@/types/ads';
 import type { GridLoadStatus } from '@/app/lib/grid-ready';
 import { useGridReadyTracking } from './useGridReadyTracking';
+import OpenInBrowserBar from './OpenInBrowserBar';
 
 const DEFAULT_STATS: GridStats = {
   totalPixels: 1000000,
@@ -55,6 +56,7 @@ export default function HomeClient({ focus }: { focus?: GridFocus }) {
   return (
     <main className="relative w-full h-screen-safe overflow-hidden bg-stone-100">
       <PixelCanvas blocks={blocks} stats={stats} onRefresh={fetchGrid} focus={focus} />
+      <OpenInBrowserBar />
     </main>
   );
 }

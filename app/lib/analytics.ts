@@ -172,6 +172,23 @@ export function isInAppBrowser(ua: string): boolean {
   return IN_APP_UA.test(ua);
 }
 
+/** Barra "abrir no navegador" (so in-app): um evento por acao, o nome carrega a acao. */
+export function trackInAppBarVista(): void {
+  captureSafe('inapp_barra_vista', {});
+}
+
+export function trackInAppBarAbrir(): void {
+  captureSafe('inapp_barra_abrir', {});
+}
+
+export function trackInAppBarCopiar(): void {
+  captureSafe('inapp_barra_copiar', {});
+}
+
+export function trackInAppBarFechada(): void {
+  captureSafe('inapp_barra_fechada', {});
+}
+
 /** Super propriedade in_app: vai em todo evento seguinte, inclusive pageview. */
 export function registerInApp(ua: string): void {
   if (typeof window === 'undefined') return;

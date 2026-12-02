@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { prepararImagem, gerarImagemTexto, ImagePrepError } from '../lib/image-prep.ts';
-import { trackImagemErro, trackImagemPreparada } from '../lib/analytics';
+import { trackImagemErro, trackImagemPreparada, trackPainelImagemArquivo, trackPainelTextoAberto } from '../lib/analytics';
 import { AD_TEXT_COLORS, AD_TEXT_MAX } from '../lib/constants.ts';
 import type { ImagePrepMotivo } from '../../types/image-prep.ts';
 
@@ -46,13 +46,17 @@ export default function AdImagePicker({ targetW, targetH, onImage, onTextUsed }:
   const [busy, setBusy] = useState(false);
   const pixels = targetW * targetH;
 
-  const applyFile = async (produce: () => Promise<{ file: File; origem: 'comprimida' | 'texto' | null }>) => {
+  const applyFile = async (
+    produce: () => Promise<{ file: File; origem: 'comprimida' | 'texto' | null }>,
+    fromUserFile: boolean,
+  ) => {
     setError(null);
     setBusy(true);
     try {
       const { file, origem } = await produce();
       const img = await loadImage(file);
       if (origem) trackImagemPreparada({ pixels, origem });
+      if (fromUserFile) trackPainelImagemArquivo(pixels);
       onImage(img);
     } catch (err) {
       const motivo: ImagePrepMotivo = err instanceof ImagePrepError ? err.motivo : 'leitura';
@@ -70,7 +74,7 @@ export default function AdImagePicker({ targetW, targetH, onImage, onTextUsed }:
     void applyFile(async () => {
       const prepared = await prepararImagem(file, targetW, targetH);
       return { file: prepared.file, origem: prepared.comprimida ? 'comprimida' : null };
-    });
+    }, true);
   };
 
   const handleText = (text: string, color: string) => {
@@ -78,7 +82,7 @@ export default function AdImagePicker({ targetW, targetH, onImage, onTextUsed }:
       const file = await gerarImagemTexto(text, color, targetW, targetH);
       onTextUsed(text);
       return { file, origem: 'texto' };
-    });
+    }, false);
   };
 
   return (
@@ -107,12 +111,19 @@ export default function AdImagePicker({ targetW, targetH, onImage, onTextUsed }:
           {error}
         </p>
       )}
-      <AdTextOption disabled={busy} onUse={handleText} />
+      <AdTextOption disabled={busy} onUse={handleText} onOpen={() => trackPainelTextoAberto(pixels)} />
     </div>
   );
 }
 
-function AdTextOption({ disabled, onUse }: { disabled: boolean; onUse: (text: string, color: string) => void }) {
+interface AdTextOptionProps {
+  disabled: boolean;
+  onUse: (text: string, color: string) => void;
+  /** Chamado so na transicao fechado -> aberto. */
+  onOpen: () => void;
+}
+
+function AdTextOption({ disabled, onUse, onOpen }: AdTextOptionProps) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [color, setColor] = useState<string>(AD_TEXT_COLORS[0]);
@@ -122,7 +133,11 @@ function AdTextOption({ disabled, onUse }: { disabled: boolean; onUse: (text: st
     return (
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          if (open) return;
+          setOpen(true);
+          onOpen();
+        }}
         aria-expanded={false}
         className={`min-h-11 px-2 -mx-2 rounded-lg text-xs font-semibold text-brand-purple underline underline-offset-2 hover:text-brand-purpleDark ${FOCUS_RING}`}
       >

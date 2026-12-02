@@ -146,6 +146,19 @@ export function trackImagemErro(props: { pixels: number; motivo: ImagePrepMotivo
   captureSafe(IMAGEM_ERRO_EVENTO[props.motivo], { pixels: props.pixels });
 }
 
+/** Etapas do painel de compra: o nome do evento diz a etapa, so pixels nas props. */
+export function trackPainelImagemArquivo(pixels: number): void {
+  captureSafe('painel_imagem_arquivo', { pixels });
+}
+
+export function trackPainelTextoAberto(pixels: number): void {
+  captureSafe('painel_texto_aberto', { pixels });
+}
+
+export function trackPainelLinkOk(pixels: number): void {
+  captureSafe('painel_link_ok', { pixels });
+}
+
 export function trackCheckoutRetorno(props: CheckoutRetornoProps): void {
   captureSafe('checkout_retorno', {
     orderId: props.orderId,

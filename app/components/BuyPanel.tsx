@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import BuyPanelCrop from './BuyPanelCrop';
 import { validateAdInput, ModerationResult } from '../lib/moderation';
 import { trackCheckoutIniciado, captureCheckoutError } from '../lib/analytics';
@@ -54,6 +54,12 @@ export default function BuyPanel({
   }, [title, linkUrl, croppedImage, acceptedTerms]);
   const missing = listMissing(moderation.fieldErrors, Boolean(croppedImage));
   const tracking = useBuyPanelTracking(isOpen, pixels, Boolean(croppedImage));
+  const linkOk = linkUrl.trim() !== '' && !moderation.fieldErrors.linkUrl;
+  const { trackLinkOk } = tracking;
+
+  useEffect(() => {
+    if (isOpen && linkOk) trackLinkOk();
+  }, [isOpen, linkOk, trackLinkOk]);
 
   const handleCroppedChange = (dataUrl: string | null) => {
     setCroppedImage(dataUrl);

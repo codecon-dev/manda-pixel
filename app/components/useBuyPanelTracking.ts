@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef } from 'react';
-import { captureLocalBlock, capturePanelClosed, MotivoBloqueioLocal } from '../lib/analytics';
+import { captureLocalBlock, capturePanelClosed, MotivoBloqueioLocal, trackPainelLinkOk } from '../lib/analytics';
 
 /**
  * Medicao do painel de compra: bloqueio local no envio e fechamento sem checkout.
@@ -11,6 +11,7 @@ import { captureLocalBlock, capturePanelClosed, MotivoBloqueioLocal } from '../l
 export function useBuyPanelTracking(isOpen: boolean, pixels: number, hasImage: boolean) {
   const checkoutStartedRef = useRef(false);
   const closeSentRef = useRef(false);
+  const linkOkSentRef = useRef(false);
   const pendingCloseRef = useRef<number | null>(null);
   const pixelsRef = useRef(pixels);
   const hasImageRef = useRef(hasImage);
@@ -28,6 +29,7 @@ export function useBuyPanelTracking(isOpen: boolean, pixels: number, hasImage: b
     } else {
       checkoutStartedRef.current = false;
       closeSentRef.current = false;
+      linkOkSentRef.current = false;
     }
     return () => {
       pendingCloseRef.current = window.setTimeout(() => {
@@ -47,5 +49,12 @@ export function useBuyPanelTracking(isOpen: boolean, pixels: number, hasImage: b
     captureLocalBlock({ pixels: pixelsRef.current, motivo });
   }, []);
 
-  return { markCheckoutStarted, trackLocalBlock };
+  /** Link valido: um painel_link_ok por abertura do painel. */
+  const trackLinkOk = useCallback(() => {
+    if (linkOkSentRef.current) return;
+    linkOkSentRef.current = true;
+    trackPainelLinkOk(pixelsRef.current);
+  }, []);
+
+  return { markCheckoutStarted, trackLocalBlock, trackLinkOk };
 }

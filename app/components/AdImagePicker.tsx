@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { prepararImagem, gerarImagemTexto, ImagePrepError } from '../lib/image-prep.ts';
-import { trackImagemErro, trackImagemPreparada, trackPainelImagemArquivo, trackPainelTextoAberto } from '../lib/analytics';
+import { trackImagemErro, trackImagemPreparada, trackPainelImagemArquivo } from '../lib/analytics';
 import { AD_TEXT_COLORS, AD_TEXT_MAX } from '../lib/constants.ts';
 import type { ImagePrepMotivo } from '../../types/image-prep.ts';
 
@@ -111,7 +111,18 @@ export default function AdImagePicker({ targetW, targetH, onImage, onTextUsed }:
           {error}
         </p>
       )}
-      <AdTextOption disabled={busy} onUse={handleText} onOpen={() => trackPainelTextoAberto(pixels)} />
+      <OrDivider />
+      <AdTextOption disabled={busy} onUse={handleText} />
+    </div>
+  );
+}
+
+function OrDivider() {
+  return (
+    <div className="flex items-center gap-2 text-[11px] text-stone-500" aria-hidden="true">
+      <span className="h-px flex-1 bg-stone-200" />
+      ou
+      <span className="h-px flex-1 bg-stone-200" />
     </div>
   );
 }
@@ -119,35 +130,16 @@ export default function AdImagePicker({ targetW, targetH, onImage, onTextUsed }:
 interface AdTextOptionProps {
   disabled: boolean;
   onUse: (text: string, color: string) => void;
-  /** Chamado so na transicao fechado -> aberto. */
-  onOpen: () => void;
 }
 
-function AdTextOption({ disabled, onUse, onOpen }: AdTextOptionProps) {
-  const [open, setOpen] = useState(false);
+function AdTextOption({ disabled, onUse }: AdTextOptionProps) {
   const [text, setText] = useState('');
   const [color, setColor] = useState<string>(AD_TEXT_COLORS[0]);
   const canUse = text.trim().length > 0 && !disabled;
 
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => {
-          if (open) return;
-          setOpen(true);
-          onOpen();
-        }}
-        aria-expanded={false}
-        className={`min-h-11 px-2 -mx-2 rounded-lg text-xs font-semibold text-brand-purple underline underline-offset-2 hover:text-brand-purpleDark ${FOCUS_RING}`}
-      >
-        Não tem logo? Use um texto
-      </button>
-    );
-  }
-
   return (
-    <div className="p-3 bg-stone-50 rounded-2xl border border-stone-200 space-y-3">
+    <div className="p-3 bg-stone-50 rounded-2xl border border-stone-200 space-y-2">
+      <p className="font-bold text-stone-900 text-xs text-pretty">Não tem logo? Escreva o nome do projeto</p>
       <div className="space-y-1">
         <div className="flex justify-between items-center">
           <label htmlFor="ad-text-image" className="font-bold text-stone-900 text-xs">

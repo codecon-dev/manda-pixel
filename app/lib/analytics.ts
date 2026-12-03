@@ -151,10 +151,6 @@ export function trackPainelImagemArquivo(pixels: number): void {
   captureSafe('painel_imagem_arquivo', { pixels });
 }
 
-export function trackPainelTextoAberto(pixels: number): void {
-  captureSafe('painel_texto_aberto', { pixels });
-}
-
 export function trackPainelLinkOk(pixels: number): void {
   captureSafe('painel_link_ok', { pixels });
 }

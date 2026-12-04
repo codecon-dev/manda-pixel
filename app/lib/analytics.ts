@@ -116,11 +116,14 @@ export function captureCheckoutError(props: CheckoutErroProps): void {
   });
 }
 
-export type MotivoBloqueioLocal = 'moderacao' | 'sem_imagem';
+/** Primeiro problema que barrou o envio no navegador; vira sufixo do nome do evento. */
+export type MotivoBloqueioLocal = 'sem_imagem' | 'titulo' | 'link' | 'termos' | 'proibido';
 
 /** Validacao no navegador barrou o envio: so pixels e o motivo, nada do anuncio. */
 export function captureLocalBlock(props: { pixels: number; motivo: MotivoBloqueioLocal }): void {
-  captureSafe('checkout_bloqueado_local', { pixels: props.pixels, motivo: props.motivo });
+  const motivoLegado = props.motivo === 'sem_imagem' ? 'sem_imagem' : 'moderacao';
+  captureSafe('checkout_bloqueado_local', { pixels: props.pixels, motivo: motivoLegado });
+  captureSafe(`checkout_bloqueado_${props.motivo}`, { pixels: props.pixels });
 }
 
 /** Painel de compra fechado sem checkout_iniciado. */

@@ -2,7 +2,8 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import BuyPanelCrop from './BuyPanelCrop';
-import { validateAdInput, ModerationResult } from '../lib/moderation';
+import { validateAdInput, normalizeLink, ModerationResult } from '../lib/moderation';
+import { motivoDoBloqueio } from '../lib/block-reason';
 import { trackCheckoutIniciado, captureCheckoutError } from '../lib/analytics';
 import { listMissing } from '../lib/buy-missing';
 import { exceedsOrderLimit, ORDER_LIMIT_MSG } from '../lib/order-limits';
@@ -71,10 +72,12 @@ export default function BuyPanel({
     setTouched(true);
     setErrorMessage(null);
     if (isSubmitting) return;
-    if (!moderation.valid || !croppedImage) {
-      tracking.trackLocalBlock(croppedImage ? 'moderacao' : 'sem_imagem');
+    const blockReason = motivoDoBloqueio(moderation);
+    if (blockReason || !croppedImage) {
+      tracking.trackLocalBlock(blockReason ?? 'sem_imagem');
       return;
     }
+    const normalizedLink = normalizeLink(linkUrl);
 
     setIsSubmitting(true);
 
@@ -88,7 +91,7 @@ export default function BuyPanel({
           w: selection.w,
           h: selection.h,
           title: title.trim(),
-          link: linkUrl.trim(),
+          link: normalizedLink,
           imageDataUrl: croppedImage,
         }),
       });
@@ -120,7 +123,7 @@ export default function BuyPanel({
         onSubmit({
           selection,
           title: title.trim(),
-          linkUrl: linkUrl.trim(),
+          linkUrl: normalizedLink,
           imageDataUrl: croppedImage,
         });
       }
@@ -269,10 +272,14 @@ export default function BuyPanel({
             </label>
             <input
               id="ad-link"
-              type="url"
-              placeholder="https://exemplo.com.br"
+              type="text"
+              inputMode="url"
+              autoCapitalize="none"
+              autoCorrect="off"
+              placeholder="meusite.com.br ou https://..."
               value={linkUrl}
               onChange={(e) => setLinkUrl(e.target.value)}
+              onBlur={() => setLinkUrl((prev) => (/^\s*[@/]/.test(prev) ? prev : normalizeLink(prev)))}
               className="w-full px-3 py-2 rounded-xl border border-stone-300 text-stone-900 focus:outline-none focus:ring-2 focus:ring-purple-700 font-medium text-xs"
             />
             {touched && moderation.fieldErrors.linkUrl && (

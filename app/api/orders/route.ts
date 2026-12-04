@@ -10,7 +10,7 @@ import {
 import { exceedsOrderLimit, ORDER_LIMIT_MSG } from '@/app/lib/order-limits';
 import { resolveVisitorId, VISITOR_COOKIE, VISITOR_COOKIE_MAX_AGE_SECONDS } from '@/app/lib/visitor-id';
 import { isValidPublicAdId } from '@/app/lib/ad-rules';
-import { validateAdInput } from '@/app/lib/moderation';
+import { normalizeLink, validateAdInput } from '@/app/lib/moderation';
 import { AdImageError, reencodeAdPng, validateAdPng } from '@/app/lib/upload-validation';
 import { cropScale } from '@/app/lib/crop-scale';
 import { pngDominantRatio } from '@/app/lib/png-dominant-ratio';
@@ -53,6 +53,8 @@ async function createOrder(request: NextRequest, visitorId: string): Promise<Nex
       typeof y !== 'number' ||
       typeof w !== 'number' ||
       typeof h !== 'number' ||
+      typeof title !== 'string' ||
+      typeof link !== 'string' ||
       !title ||
       !link ||
       !imageDataUrl
@@ -111,10 +113,11 @@ async function createOrder(request: NextRequest, visitorId: string): Promise<Nex
       return NextResponse.json({ error: err.message }, { status: 400 });
     }
 
-    // Moderação instantânea
+    // Moderação instantânea (sobre o link já normalizado: o que valida é o que grava)
+    const normalizedLink = normalizeLink(link);
     const moderation = validateAdInput({
       title,
-      linkUrl: link,
+      linkUrl: normalizedLink,
       hasImage: true,
       acceptedTerms: true,
     });
@@ -186,7 +189,7 @@ async function createOrder(request: NextRequest, visitorId: string): Promise<Nex
       w,
       h,
       title: title.trim(),
-      link: link.trim(),
+      link: normalizedLink,
       image_path: `/api/uploads/${orderId}.png`,
       expires_at: gatewayData.expiresAt,
       moderation_decision: moderationDecision,

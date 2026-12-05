@@ -54,7 +54,11 @@ export default function BuyPanel({
     });
   }, [title, linkUrl, croppedImage, acceptedTerms]);
   const missing = listMissing(moderation.fieldErrors, Boolean(croppedImage));
-  const tracking = useBuyPanelTracking(isOpen, pixels, Boolean(croppedImage));
+  const tracking = useBuyPanelTracking(isOpen, pixels, {
+    hasImage: Boolean(croppedImage),
+    titleOk: !moderation.fieldErrors.title,
+    termsOk: acceptedTerms,
+  });
   const linkOk = linkUrl.trim() !== '' && !moderation.fieldErrors.linkUrl;
   const { trackLinkOk } = tracking;
 
@@ -170,7 +174,10 @@ export default function BuyPanel({
                 </span>
                 <button
                   type="button"
-                  onClick={onClose}
+                  onClick={() => {
+                    tracking.markSwapPlace();
+                    onClose();
+                  }}
                   className="px-2 py-1 rounded-lg text-brand-purple font-semibold underline underline-offset-2 hover:text-brand-purpleDark hover:bg-stone-100 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-purple"
                 >
                   Trocar lugar

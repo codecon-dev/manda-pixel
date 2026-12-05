@@ -4,6 +4,7 @@
 
 import { MAX_ORDER_PIXELS } from './order-limits.ts';
 import type { ImagePrepMotivo } from '../../types/image-prep.ts';
+import type { PainelEtapaProps } from '../../types/panel-stage.ts';
 import { gridReadyEventNames, type GridReadyResult } from './grid-ready.ts';
 
 declare global {
@@ -130,6 +131,16 @@ export function captureLocalBlock(props: { pixels: number; motivo: MotivoBloquei
 export function capturePanelClosed(props: { pixels: number; comImagem: boolean }): void {
   const eventName = props.comImagem ? 'painel_fechado_com_imagem' : 'painel_fechado_sem_imagem';
   captureSafe(eventName, { pixels: props.pixels });
+}
+
+/** Fim de uma abertura do painel: maior etapa alcancada, tempo aberto e motivo. */
+export function capturePanelStage(props: PainelEtapaProps): void {
+  captureSafe('painel_etapa', {
+    etapa: props.etapa,
+    pixels: props.pixels,
+    segundos_aberto: props.segundosAberto,
+    motivo: props.motivo,
+  });
 }
 
 /** Nome do evento carrega o motivo: a tool de métricas só mostra nome e contagem. */

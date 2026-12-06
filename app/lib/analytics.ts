@@ -5,7 +5,12 @@
 import { MAX_ORDER_PIXELS } from './order-limits.ts';
 import type { ImagePrepMotivo } from '../../types/image-prep.ts';
 import type { PainelEtapaProps } from '../../types/panel-stage.ts';
-import { gridReadyEventNames, type GridReadyResult } from './grid-ready.ts';
+import {
+  GRID_RETRY_CLICK_EVENT,
+  gridReadyEventNames,
+  gridRecoveredEventNames,
+  type GridReadyResult,
+} from './grid-ready.ts';
 
 declare global {
   interface Window {
@@ -228,6 +233,16 @@ export function registerInApp(ua: string): void {
 export function trackGridReady(result: GridReadyResult, inApp: boolean): void {
   const props = result.ok ? { ms: result.ms, in_app: inApp } : { etapa: result.etapa, in_app: inApp };
   for (const name of gridReadyEventNames(result, inApp)) captureSafe(name, props);
+}
+
+/** Grade carregou depois de erro ou demora (retry, botao ou polling). */
+export function trackGridRecovered(inApp: boolean): void {
+  for (const name of gridRecoveredEventNames(inApp)) captureSafe(name, { in_app: inApp });
+}
+
+/** Clique em "Tentar de novo" no aviso de falha da grade. */
+export function trackGridRetryClick(): void {
+  captureSafe(GRID_RETRY_CLICK_EVENT, {});
 }
 
 export const ATTRIBUTION_KEYS = ['ref', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content'] as const;

@@ -28,6 +28,7 @@ import { buildAdLayer, drawAdBlock, loadAdImages, type AdImages } from '../lib/a
 import { drawGridLines } from '../lib/grid-lines.ts';
 import { exceedsOrderLimit, ORDER_LIMIT_MSG } from '../lib/order-limits.ts';
 import { cellChanged, computeCanvasDpr, type CellKey } from '../lib/canvas-perf.ts';
+import { soldPercentLabel } from '../lib/percent.ts';
 
 interface Point {
   x: number;
@@ -1444,13 +1445,7 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus }: Pi
     return availablePixels.toLocaleString('pt-BR');
   }, [availablePixels]);
 
-  const soldPercentage = useMemo(() => {
-    if (soldPixels === 0) return '0%';
-    const pct = (soldPixels / totalPixels) * 100;
-    if (pct < 0.01) return '<0.01%';
-    if (pct < 1) return `${pct.toFixed(2)}%`;
-    return `${pct.toFixed(1)}%`;
-  }, [soldPixels, totalPixels]);
+  const soldPercentage = useMemo(() => soldPercentLabel(soldPixels, totalPixels), [soldPixels, totalPixels]);
 
   return (
     <div ref={containerRef} className="relative w-full h-full overflow-hidden select-none bg-stone-100">

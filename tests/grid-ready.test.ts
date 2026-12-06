@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canvasVisivel, gridReadyEventNames } from '../app/lib/grid-ready.ts';
+import {
+  canvasVisivel,
+  gridReadyEventNames,
+  gridRecoveredEventNames,
+  nextGridLoadStatus,
+} from '../app/lib/grid-ready.ts';
 import { isInAppBrowser } from '../app/lib/analytics.ts';
 
 const UA_INSTAGRAM =
@@ -21,13 +26,15 @@ test('gridReadyEventNames: ok em app', () => {
 });
 
 test('gridReadyEventNames: falha fora de app', () => {
-  assert.deepEqual(gridReadyEventNames({ ok: false, etapa: 'dados' }, false), ['grade_falhou']);
+  assert.deepEqual(gridReadyEventNames({ ok: false, etapa: 'dados' }, false), ['grade_falhou', 'grade_falhou_dados']);
 });
 
 test('gridReadyEventNames: falha em app', () => {
   assert.deepEqual(gridReadyEventNames({ ok: false, etapa: 'canvas' }, true), [
     'grade_falhou',
     'grade_falhou_inapp',
+    'grade_falhou_canvas',
+    'grade_falhou_canvas_inapp',
   ]);
 });
 
@@ -49,4 +56,41 @@ test('isInAppBrowser: Instagram e Facebook sao app', () => {
 test('isInAppBrowser: Safari iOS e Chrome Android nao sao app', () => {
   assert.equal(isInAppBrowser(UA_SAFARI_IOS), false);
   assert.equal(isInAppBrowser(UA_CHROME_ANDROID), false);
+});
+
+test('gridReadyEventNames: etapa no nome para cada etapa, fora de app', () => {
+  for (const etapa of ['tempo', 'dados', 'canvas'] as const) {
+    assert.deepEqual(gridReadyEventNames({ ok: false, etapa }, false), ['grade_falhou', `grade_falhou_${etapa}`]);
+  }
+});
+
+test('gridReadyEventNames: tempo em app', () => {
+  assert.deepEqual(gridReadyEventNames({ ok: false, etapa: 'tempo' }, true), [
+    'grade_falhou',
+    'grade_falhou_inapp',
+    'grade_falhou_tempo',
+    'grade_falhou_tempo_inapp',
+  ]);
+});
+
+test('gridRecoveredEventNames: com e sem app', () => {
+  assert.deepEqual(gridRecoveredEventNames(false), ['grade_recuperada']);
+  assert.deepEqual(gridRecoveredEventNames(true), ['grade_recuperada', 'grade_recuperada_inapp']);
+});
+
+test('nextGridLoadStatus: error -> ok permitido (retry, botao ou polling)', () => {
+  assert.equal(nextGridLoadStatus('error', 'ok', 'initial'), 'ok');
+  assert.equal(nextGridLoadStatus('error', 'ok', 'poll'), 'ok');
+  assert.equal(nextGridLoadStatus('loading', 'ok', 'initial'), 'ok');
+});
+
+test('nextGridLoadStatus: polling falho nunca muda o status', () => {
+  assert.equal(nextGridLoadStatus('ok', 'error', 'poll'), 'ok');
+  assert.equal(nextGridLoadStatus('loading', 'error', 'poll'), 'loading');
+  assert.equal(nextGridLoadStatus('error', 'error', 'poll'), 'error');
+});
+
+test('nextGridLoadStatus: carga com retry falha vira error, mas nao derruba ok', () => {
+  assert.equal(nextGridLoadStatus('loading', 'error', 'initial'), 'error');
+  assert.equal(nextGridLoadStatus('ok', 'error', 'initial'), 'ok');
 });

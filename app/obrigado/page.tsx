@@ -9,8 +9,7 @@ import {
 } from '@/app/lib/analytics';
 import type { OrderSyncResponse, PublicOrder } from '@/types/orders';
 import { PIXEL_PRICE_BRL } from '@/app/lib/constants';
-import ShareAdLinks from '@/app/components/ShareAdLinks';
-import ShareOnX from '@/app/components/ShareOnX';
+import ShareKit from '@/app/components/ShareKit';
 import { SHAREABLE_ORDER_STATUSES } from '@/app/lib/share';
 
 function ObrigadoContent() {
@@ -237,7 +236,13 @@ function ObrigadoContent() {
             >
               Ver meu anúncio na grade
             </Link>
-            {canShare && <ShareAdLinks orderId={orderId} pixels={order.pixels} />}
+            <Link
+              href={`/a/${encodeURIComponent(orderId)}`}
+              className="mt-3 block text-center text-xs font-bold text-brand-purple hover:underline"
+            >
+              Ver a página do seu anúncio
+            </Link>
+            {canShare && <ShareKit adId={orderId} pixels={order.pixels} published={isPublished} />}
           </div>
         </div>
       )}
@@ -266,7 +271,7 @@ function ObrigadoContent() {
             </div>
           </div>
 
-          {canShare && <ShareOnX adId={orderId} pixels={order.pixels} variant="comprador" className="w-full" />}
+          {canShare && <ShareKit adId={orderId} pixels={order.pixels} published={isPublished} />}
 
           <div className="pt-2">
             <Link

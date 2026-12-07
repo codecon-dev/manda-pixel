@@ -5,6 +5,7 @@
 import { MAX_ORDER_PIXELS } from './order-limits.ts';
 import type { ImagePrepMotivo } from '../../types/image-prep.ts';
 import type { PainelEtapaProps } from '../../types/panel-stage.ts';
+import type { ShareKitChannel } from '../../types/share.ts';
 import {
   GRID_RETRY_CLICK_EVENT,
   gridReadyEventNames,
@@ -183,6 +184,11 @@ export function trackCheckoutRetorno(props: CheckoutRetornoProps): void {
 
 export function trackSharePosicao(props: { x: number; y: number }): void {
   captureSafe('share_click', { tipo: 'posicao', x: props.x, y: props.y });
+}
+
+/** Kit de divulgacao: o canal vai no nome do evento (compartilhar_x, _linkedin, _whatsapp, _copiar). */
+export function trackCompartilhar(canal: ShareKitChannel): void {
+  captureSafe(`compartilhar_${canal}`, { origem: 'obrigado' });
 }
 
 /** Pagina /previa: so acao, posicao e lado do quadrado (nada da imagem). */

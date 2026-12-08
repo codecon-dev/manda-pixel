@@ -14,6 +14,7 @@ import {
   trackInAppBarFechada,
   trackInAppBarVista,
 } from '../lib/analytics';
+import { ARRIVAL_OPEN_ATTR, ARRIVAL_OPEN_EVENT } from '../lib/arrival';
 
 type CopyState = 'idle' | 'copied' | 'failed';
 
@@ -106,6 +107,18 @@ function useInAppBar() {
   return { visible, android, copyState, href, openInChrome, copy, dismiss };
 }
 
+/** Cartao de chegada aberto: a barra sai da frente ate ele fechar (nunca os dois disputando a tela). */
+function useArrivalOpen(): boolean {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    setOpen(document.documentElement.hasAttribute(ARRIVAL_OPEN_ATTR));
+    const onChange = (e: Event) => setOpen((e as CustomEvent<boolean>).detail === true);
+    window.addEventListener(ARRIVAL_OPEN_EVENT, onChange);
+    return () => window.removeEventListener(ARRIVAL_OPEN_EVENT, onChange);
+  }, []);
+  return open;
+}
+
 function actionLabel(android: boolean, copyState: CopyState): string {
   if (android) return 'Abrir no Chrome';
   return copyState === 'copied' ? 'Copiado! Cole no Safari' : 'Copiar link';
@@ -114,7 +127,8 @@ function actionLabel(android: boolean, copyState: CopyState): string {
 /** Barra fixa no topo, abaixo do contador (embaixo cobria zoom e Comprar), so no navegador embutido (Instagram/Facebook) ou com ?forcar_inapp=1. */
 export default function OpenInBrowserBar() {
   const { visible, android, copyState, href, openInChrome, copy, dismiss } = useInAppBar();
-  if (!visible) return null;
+  const arrivalOpen = useArrivalOpen();
+  if (!visible || arrivalOpen) return null;
 
   return (
     <div
@@ -124,7 +138,7 @@ export default function OpenInBrowserBar() {
     >
       <div className="flex items-center gap-2 px-3 py-1.5">
         <p className="min-w-0 flex-1 text-sm leading-snug text-pretty">
-          No app do Instagram a grade fica travada. Abra no navegador para escolher seu bloco.
+          Se algo não responder, abra no navegador.
         </p>
         <button
           type="button"

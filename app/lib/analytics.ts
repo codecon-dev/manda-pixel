@@ -26,8 +26,9 @@ export interface BlocoSelecionadoProps {
   pixels: number;
   x: number;
   y: number;
-  /** grade: escolheu na grade e tocou Continuar. atalho: 1 toque em Escolher espaco / Comprar pixels. */
-  origem: 'grade' | 'atalho';
+  /** grade: escolheu na grade e tocou Continuar. atalho: 1 toque em Escolher espaco / Comprar pixels.
+   * url: link com ?bloco=. chegada: opcao do cartao de chegada. */
+  origem: 'grade' | 'atalho' | 'url' | 'chegada';
 }
 
 export interface CheckoutIniciadoProps {
@@ -221,6 +222,24 @@ export function trackInAppBarCopiar(): void {
 
 export function trackInAppBarFechada(): void {
   captureSafe('inapp_barra_fechada', {});
+}
+
+/** Cartao de chegada (trafego in-app/Meta): visto, escolheu a opcao indice (0..2), fechou sem escolher. */
+export function trackChegadaVista(): void {
+  captureSafe('chegada_vista', {});
+}
+
+export function trackChegadaEscolheu(indice: number): void {
+  captureSafe('chegada_escolheu', { indice });
+}
+
+export function trackChegadaFechou(): void {
+  captureSafe('chegada_fechou', {});
+}
+
+/** Link ?bloco= apontou para area ja ocupada: painel nao abre. */
+export function trackBlocoUrlOcupado(props: { x: number; y: number; w: number; h: number }): void {
+  captureSafe('bloco_url_ocupado', props);
 }
 
 /** Super propriedade in_app: vai em todo evento seguinte, inclusive pageview. */

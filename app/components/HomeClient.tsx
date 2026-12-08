@@ -120,7 +120,7 @@ export default function HomeClient({ focus }: { focus?: GridFocus }) {
 
   return (
     <main className="relative w-full h-screen-safe overflow-hidden bg-stone-100">
-      <PixelCanvas blocks={blocks} stats={stats} onRefresh={fetchGrid} focus={focus} />
+      <PixelCanvas blocks={blocks} stats={stats} onRefresh={fetchGrid} focus={focus} gridReady={loadStatus === 'ok'} />
       {loadStatus === 'error' && <GridLoadError retrying={retrying} onRetry={handleRetry} />}
       <OpenInBrowserBar />
     </main>

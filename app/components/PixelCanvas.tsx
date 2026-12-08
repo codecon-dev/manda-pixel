@@ -22,6 +22,10 @@ import ExperimentDay from './ExperimentDay';
 import SharePositionButton from './SharePositionButton';
 import { useFocusSelection } from './useFocusSelection';
 import { useQuickPick } from './useQuickPick';
+import { useSelectAndOpen } from './useSelectAndOpen';
+import { useInitialBloco } from './useInitialBloco';
+import { useArrival, welcomeBlockedByArrival } from './useArrival';
+import ArrivalCard from './ArrivalCard';
 import { getHandlePositions, hitTestHandles, HANDLE_CORNER_SIZE_PX } from '../lib/resize-handles.ts';
 import { AD_LAYER_MAX_ZOOM } from '../lib/constants.ts';
 import { buildAdLayer, drawAdBlock, loadAdImages, type AdImages } from '../lib/ad-layer-cache.ts';
@@ -160,13 +164,15 @@ interface PixelCanvasProps {
   onRefresh?: () => void;
   /** Ponto para abrir a grade focada (vem de ?x=&y= na home). */
   focus?: GridFocus;
+  /** Primeira carga de /api/grid terminou (cartao de chegada e ?bloco= esperam por ela). */
+  gridReady?: boolean;
 }
 
 const GRID_SIZE = 1000;
 const BLOCK_SIZE = 5; // Bloco mínimo de 5x5 pixels (R$ 1/pixel = R$ 25)
 const MAX_ZOOM = 24;
 
-export default function PixelCanvas({ blocks = [], stats, onRefresh, focus }: PixelCanvasProps) {
+export default function PixelCanvas({ blocks = [], stats, onRefresh, focus, gridReady = false }: PixelCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
@@ -289,7 +295,7 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus }: Pi
 
   // Verifica primeira visita para exibir boas-vindas (link de posicao /?x=&y= pula o card, sem gravar nada)
   useEffect(() => {
-    if (focus) return;
+    if (focus || welcomeBlockedByArrival()) return;
     try {
       const dismissed = localStorage.getItem('mandapixel_welcome_dismissed');
       if (!dismissed) {
@@ -1357,7 +1363,10 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus }: Pi
   }, []);
 
   const openBuyPanelDirect = useCallback(() => setBuyPanelOpen(true), []);
-  const quickPick = useQuickPick({ blocksRef, selectedAreaRef, setSelectedArea, animateTo: smoothAnimateTo, openBuyPanel: openBuyPanelDirect });
+  const selectAndOpen = useSelectAndOpen({ selectedAreaRef, setSelectedArea, animateTo: smoothAnimateTo, openBuyPanel: openBuyPanelDirect });
+  const quickPick = useQuickPick({ blocksRef, selectedAreaRef, selectAndOpen });
+  useInitialBloco(gridReady, blocks, selectAndOpen);
+  const arrival = useArrival(gridReady, blocks, selectAndOpen);
 
   // Ação principal: Botão CTA "Comprar pixels" (sem seleção: atalho de 1 toque até o painel)
   const handleCtaBuyPixels = useCallback(() => {
@@ -1621,6 +1630,11 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus }: Pi
             <WelcomeCard onDismiss={dismissWelcome} onChooseSpace={chooseSpaceFromWelcome} />
           </div>
         )}
+        {arrival.open && (
+          <div className="hidden sm:block mt-1 pointer-events-auto self-start w-full max-w-md">
+            <ArrivalCard spots={arrival.spots} onChoose={arrival.choose} onClose={arrival.close} />
+          </div>
+        )}
       </header>
 
       {/* TOOLTIP DE HOVER (MOUSE) OU CARD FIXO ABERTO POR TOQUE */}
@@ -1695,6 +1709,11 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus }: Pi
         {showWelcome && (
           <div className="sm:hidden mb-1 pointer-events-auto max-h-22-screen-safe flex flex-col animate-in fade-in slide-in-from-bottom-3 duration-200">
             <WelcomeCard compact onDismiss={dismissWelcome} onChooseSpace={chooseSpaceFromWelcome} />
+          </div>
+        )}
+        {arrival.open && (
+          <div className="sm:hidden mb-1 pointer-events-auto">
+            <ArrivalCard compact spots={arrival.spots} onChoose={arrival.choose} onClose={arrival.close} />
           </div>
         )}
         {selectedArea ? (

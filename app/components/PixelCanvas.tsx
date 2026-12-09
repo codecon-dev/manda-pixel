@@ -1457,7 +1457,7 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus, grid
   const soldPercentage = useMemo(() => soldPercentLabel(soldPixels, totalPixels), [soldPixels, totalPixels]);
 
   return (
-    <div ref={containerRef} className="relative w-full h-full overflow-hidden select-none bg-stone-100">
+    <div ref={containerRef} className="relative w-full h-full min-h-grid overflow-hidden select-none bg-stone-100">
       {/* Elemento Canvas Principal */}
       <canvas
         ref={canvasRef}

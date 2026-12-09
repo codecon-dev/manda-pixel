@@ -45,10 +45,11 @@ function wait(ms: number): Promise<void> {
 }
 
 /** Tenta de novo nas esperas de GRID_RETRY_DELAYS_MS; lanca o ultimo erro se todas falharem. */
-async function fetchGridWithRetry(): Promise<GridResponse> {
+async function fetchGridWithRetry(onAttempt: () => void): Promise<GridResponse> {
   let lastError: unknown;
   for (let attempt = 0; attempt <= GRID_RETRY_DELAYS_MS.length; attempt++) {
     if (attempt > 0) await wait(GRID_RETRY_DELAYS_MS[attempt - 1]);
+    onAttempt();
     try {
       return await fetchGridOnce();
     } catch (err) {
@@ -64,7 +65,8 @@ export default function HomeClient({ focus }: { focus?: GridFocus }) {
   const [loadStatus, setLoadStatus] = useState<GridLoadStatus>('loading');
   const [retrying, setRetrying] = useState(false);
   const mountedRef = useRef(true);
-  useGridReadyTracking(loadStatus);
+  const attemptsRef = useRef(0);
+  useGridReadyTracking(loadStatus, attemptsRef);
 
   const applyResult = useCallback((outcome: 'ok' | 'error', source: GridFetchSource) => {
     setLoadStatus((current) => nextGridLoadStatus(current, outcome, source));
@@ -78,7 +80,9 @@ export default function HomeClient({ focus }: { focus?: GridFocus }) {
   /** Carga com retry: primeira carga e botao "Tentar de novo". */
   const loadWithRetry = useCallback(async () => {
     try {
-      const data = await fetchGridWithRetry();
+      const data = await fetchGridWithRetry(() => {
+        attemptsRef.current += 1;
+      });
       if (!mountedRef.current) return;
       applyData(data);
       applyResult('ok', 'initial');
@@ -119,7 +123,7 @@ export default function HomeClient({ focus }: { focus?: GridFocus }) {
   }, [loadWithRetry, fetchGrid]);
 
   return (
-    <main className="relative w-full h-screen-safe overflow-hidden bg-stone-100">
+    <main className="relative w-full h-screen-safe min-h-grid overflow-hidden bg-stone-100">
       <PixelCanvas blocks={blocks} stats={stats} onRefresh={fetchGrid} focus={focus} gridReady={loadStatus === 'ok'} />
       {loadStatus === 'error' && <GridLoadError retrying={retrying} onRetry={handleRetry} />}
       <OpenInBrowserBar />

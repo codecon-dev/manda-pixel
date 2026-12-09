@@ -8,6 +8,20 @@
     height: 100vh;
     height: 100dvh;
   }
+  @supports not (height: 100dvh) {
+    .h-screen-safe {
+      height: 100svh;
+    }
+  }
+  @supports not (height: 100svh) {
+    .h-screen-safe {
+      height: 100vh;
+    }
+  }
+  /* Piso para a grade: WebView in-app pode resolver a viewport como 0 no primeiro layout. */
+  .min-h-grid {
+    min-height: 320px;
+  }
   .max-h-screen-safe {
     max-height: 100vh;
     max-height: 100dvh;

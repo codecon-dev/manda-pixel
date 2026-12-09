@@ -6,6 +6,7 @@ import { MAX_ORDER_PIXELS } from './order-limits.ts';
 import type { ImagePrepMotivo } from '../../types/image-prep.ts';
 import type { PainelEtapaProps } from '../../types/panel-stage.ts';
 import type { ShareKitChannel } from '../../types/share.ts';
+import type { GridReadyDiag } from '../../types/grid-ready.ts';
 import {
   GRID_RETRY_CLICK_EVENT,
   gridReadyEventNames,
@@ -254,9 +255,10 @@ export function registerInApp(ua: string): void {
   }
 }
 
-/** Grade carregou (ms desde o inicio da pagina) ou falhou (etapa). Sem dado pessoal. */
-export function trackGridReady(result: GridReadyResult, inApp: boolean): void {
-  const props = result.ok ? { ms: result.ms, in_app: inApp } : { etapa: result.etapa, in_app: inApp };
+/** Grade carregou (ms desde o inicio da pagina) ou falhou (etapa), com diagnostico de layout. Sem dado pessoal. */
+export function trackGridReady(result: GridReadyResult, inApp: boolean, diag: GridReadyDiag): void {
+  const base = result.ok ? { ms: result.ms, in_app: inApp } : { etapa: result.etapa, in_app: inApp };
+  const props = { ...base, ...diag };
   for (const name of gridReadyEventNames(result, inApp)) captureSafe(name, props);
 }
 

@@ -10,6 +10,10 @@ import { exceedsOrderLimit, ORDER_LIMIT_MSG } from '../lib/order-limits';
 import { BLOCK_SIZE } from '../lib/constants';
 import { useBuyPanelTracking } from './useBuyPanelTracking';
 
+/** Botao de -/+ do tamanho: alvo de toque de 40x40px e simbolo na cor do texto principal. */
+const STEP_BUTTON =
+  'size-10 shrink-0 flex items-center justify-center rounded-lg bg-white border border-stone-400 text-base font-bold text-stone-900 hover:bg-stone-100 transition disabled:bg-stone-100 disabled:border-stone-300 disabled:text-stone-600 disabled:hover:bg-stone-100 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-purple';
+
 export interface BuyPanelProps {
   isOpen: boolean;
   onClose: () => void;
@@ -148,10 +152,10 @@ export default function BuyPanel({
     <div className="fixed inset-0 z-50 bg-black/40 flex sm:justify-end justify-center items-end sm:items-stretch">
       <div className="w-full sm:w-[420px] max-h-90-screen-safe sm:max-h-screen-safe bg-white shadow-2xl flex flex-col rounded-t-3xl sm:rounded-none sm:border-l border-stone-200 overflow-hidden animate-in slide-in-from-bottom sm:slide-in-from-right duration-200">
         {/* Cabecalho */}
-        <div className="p-4 sm:p-5 border-b border-stone-200 flex items-center justify-between bg-stone-50">
+        <div className="shrink-0 p-4 sm:p-5 border-b border-stone-200 flex items-center justify-between bg-stone-50">
           <div>
             <h2 className="text-base font-extrabold text-stone-900">Comprar Pixels</h2>
-            <p className="text-xs text-stone-500 font-medium">Configure seu anúncio na grade</p>
+            <p className="text-xs text-stone-600 font-medium">Configure seu anúncio na grade</p>
           </div>
           <button
             onClick={onClose}
@@ -163,7 +167,7 @@ export default function BuyPanel({
         </div>
 
         {/* Formulario com Scroll */}
-        <form id="buy-form" onSubmit={handleSubmit} className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4 text-xs">
+        <form id="buy-form" onSubmit={handleSubmit} className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 pb-4 sm:pb-4 scroll-pb-4 space-y-4 text-xs">
           {/* Card de Coordenadas e Ajuste de Tamanho */}
           <div className="p-3.5 bg-stone-50 rounded-2xl border border-stone-200 space-y-3">
             <div className="flex justify-between items-center text-stone-700">
@@ -192,7 +196,8 @@ export default function BuyPanel({
                   type="button"
                   disabled={selection.w <= 5}
                   onClick={() => onResizeStep('w', -5)}
-                  className="w-7 h-7 rounded-lg bg-white border border-stone-300 font-bold text-stone-800 disabled:opacity-40 hover:bg-stone-100 transition"
+                  aria-label="Diminuir largura"
+                  className={STEP_BUTTON}
                 >
                   -
                 </button>
@@ -202,7 +207,8 @@ export default function BuyPanel({
                   disabled={selection.x + selection.w >= 1000 || widerHitsLimit}
                   title={widerHitsLimit ? ORDER_LIMIT_MSG : undefined}
                   onClick={() => onResizeStep('w', 5)}
-                  className="w-7 h-7 rounded-lg bg-white border border-stone-300 font-bold text-stone-800 disabled:opacity-40 hover:bg-stone-100 transition"
+                  aria-label="Aumentar largura"
+                  className={STEP_BUTTON}
                 >
                   +
                 </button>
@@ -216,7 +222,8 @@ export default function BuyPanel({
                   type="button"
                   disabled={selection.h <= 5}
                   onClick={() => onResizeStep('h', -5)}
-                  className="w-7 h-7 rounded-lg bg-white border border-stone-300 font-bold text-stone-800 disabled:opacity-40 hover:bg-stone-100 transition"
+                  aria-label="Diminuir altura"
+                  className={STEP_BUTTON}
                 >
                   -
                 </button>
@@ -226,7 +233,8 @@ export default function BuyPanel({
                   disabled={selection.y + selection.h >= 1000 || tallerHitsLimit}
                   title={tallerHitsLimit ? ORDER_LIMIT_MSG : undefined}
                   onClick={() => onResizeStep('h', 5)}
-                  className="w-7 h-7 rounded-lg bg-white border border-stone-300 font-bold text-stone-800 disabled:opacity-40 hover:bg-stone-100 transition"
+                  aria-label="Aumentar altura"
+                  className={STEP_BUTTON}
                 >
                   +
                 </button>
@@ -320,8 +328,8 @@ export default function BuyPanel({
           )}
         </form>
 
-        {/* Rodape fixo: erro do servidor, o que falta e botao de pagar */}
-        <div className="shrink-0 border-t border-stone-200 bg-white p-4 sm:p-5 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-2">
+        {/* Rodape irmao do form rolavel (fora dele, sem fixed/absolute): erro do servidor, o que falta e botao de pagar */}
+        <div className="relative shrink-0 border-t border-stone-300 bg-white shadow-[0_-6px_12px_-8px_rgb(0_0_0/0.3)] p-4 sm:p-5 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-2">
           {errorMessage && (
             <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-[11px] font-medium leading-relaxed">
               {errorMessage}

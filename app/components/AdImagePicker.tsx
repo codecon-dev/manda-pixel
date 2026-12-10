@@ -102,8 +102,8 @@ export default function AdImagePicker({ targetW, targetH, onImage, onTextUsed }:
         <span className="block text-stone-700 text-xs font-semibold">
           {busy ? 'Preparando a imagem...' : 'Clique para selecionar PNG, JPG ou WebP'}
         </span>
-        <span className="block text-stone-500 text-[11px] mt-1 text-pretty">
-          Foto grande do celular? A gente reduz. Será recortada na proporção {targetW}:{targetH}.
+        <span className="block text-stone-600 text-[13px] leading-snug mt-1 text-pretty">
+          Foto grande do celular? A gente reduz. Será recortada no formato do seu bloco ({targetW}x{targetH} px).
         </span>
       </label>
       {error && (
@@ -119,7 +119,7 @@ export default function AdImagePicker({ targetW, targetH, onImage, onTextUsed }:
 
 function OrDivider() {
   return (
-    <div className="flex items-center gap-2 text-[11px] text-stone-500" aria-hidden="true">
+    <div className="flex items-center gap-2 text-[11px] text-stone-600" aria-hidden="true">
       <span className="h-px flex-1 bg-stone-200" />
       ou
       <span className="h-px flex-1 bg-stone-200" />
@@ -154,7 +154,7 @@ function AdTextOption({ disabled, onUse }: AdTextOptionProps) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Ex: Padaria do Zé"
-          className="w-full min-h-11 px-3 py-2 rounded-xl border border-stone-300 text-stone-900 focus:outline-none focus:ring-2 focus:ring-purple-700 font-medium text-base sm:text-xs"
+          className="w-full min-h-11 px-3 py-2 rounded-xl border border-stone-300 text-stone-900 placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-purple-700 font-medium text-base sm:text-xs"
         />
       </div>
       <div className="flex items-center gap-1" role="group" aria-label="Cor de fundo">
@@ -178,7 +178,7 @@ function AdTextOption({ disabled, onUse }: AdTextOptionProps) {
         type="button"
         disabled={!canUse}
         onClick={() => onUse(text.trim(), color)}
-        className={`w-full min-h-11 rounded-xl bg-brand-purple hover:bg-brand-purpleDark text-white font-bold text-xs transition disabled:opacity-50 ${FOCUS_RING}`}
+        className={`w-full min-h-11 rounded-xl bg-brand-purple hover:bg-brand-purpleDark text-white font-bold text-xs transition disabled:bg-stone-200 disabled:text-stone-600 disabled:hover:bg-stone-200 disabled:cursor-not-allowed ${FOCUS_RING}`}
       >
         Usar este texto
       </button>

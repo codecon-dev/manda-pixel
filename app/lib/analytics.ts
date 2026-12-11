@@ -7,6 +7,8 @@ import type { ImagePrepMotivo } from '../../types/image-prep.ts';
 import type { PainelEtapaProps } from '../../types/panel-stage.ts';
 import type { ShareKitChannel } from '../../types/share.ts';
 import type { GridReadyDiag } from '../../types/grid-ready.ts';
+import { panelExitEventName } from './panel-stage.ts';
+import { erroJsCategoria, erroJsEventName } from './erro-categoria.ts';
 import {
   GRID_RETRY_CLICK_EVENT,
   gridReadyEventNames,
@@ -143,12 +145,14 @@ export function capturePanelClosed(props: { pixels: number; comImagem: boolean }
 
 /** Fim de uma abertura do painel: maior etapa alcancada, tempo aberto e motivo. */
 export function capturePanelStage(props: PainelEtapaProps): void {
-  captureSafe('painel_etapa', {
+  const eventProps = {
     etapa: props.etapa,
     pixels: props.pixels,
     segundos_aberto: props.segundosAberto,
     motivo: props.motivo,
-  });
+  };
+  captureSafe('painel_etapa', eventProps);
+  captureSafe(panelExitEventName(props.etapa), { ...eventProps });
 }
 
 /** Nome do evento carrega o motivo: a tool de métricas só mostra nome e contagem. */
@@ -353,6 +357,7 @@ export function installErrorTracking(): () => void {
     if (sent >= ERRO_JS_MAX_POR_CARGA) return;
     sent += 1;
     captureSafe('erro_js', { ...props });
+    captureSafe(erroJsEventName(erroJsCategoria(props)), { ...props });
   };
   const onError = (e: ErrorEvent) => send(buildErroJsProps(e.message, e.filename, e.lineno, 'error'));
   const onRejection = (e: PromiseRejectionEvent) =>

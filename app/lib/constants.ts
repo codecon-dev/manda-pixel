@@ -55,6 +55,8 @@ export const GOAL_BRL = 1_000_000;
 
 // Lado mínimo e múltiplo do bloco (espelha a regra de isAreaAvailable em db.ts) e minutos de reserva
 export const BLOCK_SIZE = 5;
+/** Preço do menor bloco possível (BLOCK_SIZE x BLOCK_SIZE): é o bloco que o atalho "Escolher espaço" seleciona. */
+export const MIN_BLOCK_PRICE_BRL = BLOCK_SIZE * BLOCK_SIZE * PIXEL_PRICE_BRL;
 export const RESERVATION_MINUTES = 30;
 
 // Conteúdo proibido (termos e como-funciona)

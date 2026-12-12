@@ -1626,7 +1626,7 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus, grid
 
         {/* BOAS-VINDAS NO DESKTOP: NO FLUXO DO HEADER, SEMPRE ABAIXO DAS BARRAS */}
         {showWelcome && (
-          <div ref={welcomeDesktopRef} className="hidden sm:block mt-1 pointer-events-auto self-start w-full max-w-lg animate-in fade-in slide-in-from-top-3 duration-200">
+          <div ref={welcomeDesktopRef} className="hidden sm:block mt-1 pointer-events-auto self-start w-full max-w-sm animate-in fade-in slide-in-from-top-3 duration-200">
             <WelcomeCard onDismiss={dismissWelcome} onChooseSpace={chooseSpaceFromWelcome} />
           </div>
         )}

@@ -242,6 +242,26 @@ export function trackChegadaFechou(): void {
   captureSafe('chegada_fechou', {});
 }
 
+export const WELCOME_CTA_EVENT = 'boas_vindas_cta';
+export const WELCOME_DISMISS_EVENT = 'boas_vindas_fechou';
+const welcomeEventsSent = new Set<string>();
+
+function captureOncePerLoad(eventName: string, properties: Record<string, unknown>): void {
+  if (welcomeEventsSent.has(eventName)) return;
+  welcomeEventsSent.add(eventName);
+  captureSafe(eventName, properties);
+}
+
+/** Card de boas-vindas: clique em "Escolher espaço" (no máximo 1 por carga). */
+export function trackBoasVindasCta(compact: boolean): void {
+  captureOncePerLoad(WELCOME_CTA_EVENT, { compacto: compact });
+}
+
+/** Card de boas-vindas: clique no ✕ (no máximo 1 por carga). */
+export function trackBoasVindasFechou(compact: boolean): void {
+  captureOncePerLoad(WELCOME_DISMISS_EVENT, { compacto: compact });
+}
+
 /** Link ?bloco= apontou para area ja ocupada: painel nao abre. */
 export function trackBlocoUrlOcupado(props: { x: number; y: number; w: number; h: number }): void {
   captureSafe('bloco_url_ocupado', props);

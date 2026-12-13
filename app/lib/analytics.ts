@@ -283,7 +283,8 @@ export function registerInApp(ua: string): void {
 export function trackGridReady(result: GridReadyResult, inApp: boolean, diag: GridReadyDiag): void {
   const base = result.ok ? { ms: result.ms, in_app: inApp } : { etapa: result.etapa, in_app: inApp };
   const props = { ...base, ...diag };
-  for (const name of gridReadyEventNames(result, inApp)) captureSafe(name, props);
+  const vp0 = diag.inner_w === 0 || diag.inner_h === 0;
+  for (const name of gridReadyEventNames(result, inApp, vp0)) captureSafe(name, props);
 }
 
 /** Grade carregou depois de erro ou demora (retry, botao ou polling). */

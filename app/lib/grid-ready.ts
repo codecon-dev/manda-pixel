@@ -26,22 +26,38 @@ export const GRID_POLL_INTERVAL_MS = 30000;
 export const GRID_RECOVERED_EVENT = 'grade_recuperada';
 export const GRID_RETRY_CLICK_EVENT = 'grade_retry_clicado';
 
+/** Seletor do canvas da grade (atributo no <canvas> do PixelCanvas). */
+export const GRID_CANVAS_SELECTOR = 'canvas[data-grid-canvas]';
+
 function withInApp(names: string[], inApp: boolean): string[] {
   return inApp ? names.flatMap((name) => [name, `${name}_inapp`]) : names;
 }
 
-/**
- * Nomes dos eventos a disparar. A tool de metricas so mostra nome e contagem, por isso a etapa
- * e o sufixo _inapp vao no nome. grade_falhou (sem etapa) segue para manter a serie.
- */
-export function gridReadyEventNames(result: GridReadyResult, inApp: boolean): string[] {
-  const names = result.ok ? ['grade_pronta'] : ['grade_falhou', `grade_falhou_${result.etapa}`];
-  return withInApp(names, inApp);
+function envSuffix(inApp: boolean): string {
+  return inApp ? '_inapp' : '_web';
 }
 
-/** Grade carregou depois de o visitante ter visto erro ou demora. */
+/**
+ * Nome do evento por etapa: grade_falhou_<etapa>_<inapp|web>, mais _vp0 em canvas quando a viewport
+ * estava zerada. A tool de metricas so mostra o nome, por isso o contexto vai nele.
+ */
+export function gridFailEventName(etapa: GridFailStage, inApp: boolean, vp0: boolean): string {
+  const vp = etapa === 'canvas' && vp0 ? '_vp0' : '';
+  return `grade_falhou_${etapa}${envSuffix(inApp)}${vp}`;
+}
+
+/**
+ * Nomes dos eventos a disparar. grade_falhou (e grade_falhou_inapp) seguem como agregado para manter a serie;
+ * a etapa sai so com sufixo de ambiente (gridFailEventName).
+ */
+export function gridReadyEventNames(result: GridReadyResult, inApp: boolean, vp0 = false): string[] {
+  if (result.ok) return withInApp(['grade_pronta'], inApp);
+  return [...withInApp(['grade_falhou'], inApp), gridFailEventName(result.etapa, inApp, vp0)];
+}
+
+/** Grade carregou depois de o visitante ter visto erro ou demora: grade_recuperada_<inapp|web>. */
 export function gridRecoveredEventNames(inApp: boolean): string[] {
-  return withInApp([GRID_RECOVERED_EVENT], inApp);
+  return [`${GRID_RECOVERED_EVENT}${envSuffix(inApp)}`];
 }
 
 /**

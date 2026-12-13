@@ -1461,6 +1461,7 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus, grid
       {/* Elemento Canvas Principal */}
       <canvas
         ref={canvasRef}
+        data-grid-canvas="1"
         className="block w-full h-full cursor-grab active:cursor-grabbing touch-none"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}

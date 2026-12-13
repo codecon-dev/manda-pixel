@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, type MutableRefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { isInAppBrowser, trackGridReady, trackGridRecovered } from '@/app/lib/analytics';
 import {
   browserFamily,
@@ -8,6 +8,7 @@ import {
   CANVAS_RELAYOUT_RECHECK_MS,
   CANVAS_SETTLE_TIMEOUT_MS,
   decidirResultadoCanvas,
+  GRID_CANVAS_SELECTOR,
   GRID_READY_TIMEOUT_MS,
   pauseVisibleClock,
   remainingVisibleMs,
@@ -26,8 +27,14 @@ function isHidden(): boolean {
   return document.visibilityState === 'hidden';
 }
 
+/** Canvas da grade visivel (offsetParent !== null); se nenhum estiver, o primeiro da grade. */
+function gridCanvas(): HTMLCanvasElement | null {
+  const all = Array.from(document.querySelectorAll<HTMLCanvasElement>(GRID_CANVAS_SELECTOR));
+  return all.find((canvas) => canvas.offsetParent !== null) ?? all[0] ?? null;
+}
+
 function canvasSize(): { w: number; h: number } {
-  const canvas = document.querySelector('canvas');
+  const canvas = gridCanvas();
   return { w: canvas?.clientWidth ?? 0, h: canvas?.clientHeight ?? 0 };
 }
 
@@ -95,7 +102,7 @@ function watchCanvas(onResult: (outcome: CanvasOutcome) => void): () => void {
     if (!done) schedule();
   };
   const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => check(false));
-  const canvas = document.querySelector('canvas');
+  const canvas = gridCanvas();
   if (observer && canvas) observer.observe(canvas);
   document.addEventListener('visibilitychange', onVisibility);
   function cleanup() {
@@ -132,8 +139,13 @@ function watchLoadTimeout(onTimeout: () => void): () => void {
 /**
  * Dispara grade_pronta/grade_falhou no maximo uma vez por carga de pagina.
  * Se a falha foi por tempo ou dados e a grade aparece depois, dispara grade_recuperada uma vez.
+ * slow: o prazo de GRID_READY_TIMEOUT_MS visiveis passou e a grade ainda esta carregando.
  */
-export function useGridReadyTracking(status: GridLoadStatus, attemptsRef: MutableRefObject<number>): void {
+export function useGridReadyTracking(
+  status: GridLoadStatus,
+  attemptsRef: MutableRefObject<number>,
+): { slow: boolean } {
+  const [timedOut, setTimedOut] = useState(false);
   const sentRef = useRef(false);
   const failedStageRef = useRef<GridFailStage | null>(null);
   const recoveredRef = useRef(false);
@@ -165,6 +177,7 @@ export function useGridReadyTracking(status: GridLoadStatus, attemptsRef: Mutabl
   useEffect(() => {
     if (!loading) return;
     return watchLoadTimeout(() => {
+      setTimedOut(true);
       if (!sentRef.current) send({ ok: false, etapa: 'tempo' });
     });
   }, [loading, send]);
@@ -196,4 +209,6 @@ export function useGridReadyTracking(status: GridLoadStatus, attemptsRef: Mutabl
       stopWatch?.();
     };
   }, [status, send]);
+
+  return { slow: timedOut && status === 'loading' };
 }

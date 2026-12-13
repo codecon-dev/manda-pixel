@@ -16,6 +16,7 @@ import { trackGridRetryClick } from '@/app/lib/analytics';
 import { useGridReadyTracking } from './useGridReadyTracking';
 import OpenInBrowserBar from './OpenInBrowserBar';
 import GridLoadError from './GridLoadError';
+import GridSlowNotice from './GridSlowNotice';
 
 const DEFAULT_STATS: GridStats = {
   totalPixels: 1000000,
@@ -66,7 +67,7 @@ export default function HomeClient({ focus }: { focus?: GridFocus }) {
   const [retrying, setRetrying] = useState(false);
   const mountedRef = useRef(true);
   const attemptsRef = useRef(0);
-  useGridReadyTracking(loadStatus, attemptsRef);
+  const { slow } = useGridReadyTracking(loadStatus, attemptsRef);
 
   const applyResult = useCallback((outcome: 'ok' | 'error', source: GridFetchSource) => {
     setLoadStatus((current) => nextGridLoadStatus(current, outcome, source));
@@ -126,6 +127,7 @@ export default function HomeClient({ focus }: { focus?: GridFocus }) {
     <main className="relative w-full h-screen-safe min-h-grid overflow-hidden bg-stone-100">
       <PixelCanvas blocks={blocks} stats={stats} onRefresh={fetchGrid} focus={focus} gridReady={loadStatus === 'ok'} />
       {loadStatus === 'error' && <GridLoadError retrying={retrying} onRetry={handleRetry} />}
+      {slow && <GridSlowNotice retrying={retrying} onRetry={handleRetry} />}
       <OpenInBrowserBar />
     </main>
   );

@@ -242,6 +242,13 @@ export function trackChegadaFechou(): void {
   captureSafe('chegada_fechou', {});
 }
 
+export const ARRIVAL_CTA_EVENT = 'chegada_cta';
+
+/** Cartao de chegada: clique no botao principal "Escolher espaço". */
+export function trackChegadaCta(): void {
+  captureSafe(ARRIVAL_CTA_EVENT, {});
+}
+
 export const WELCOME_CTA_EVENT = 'boas_vindas_cta';
 export const WELCOME_DISMISS_EVENT = 'boas_vindas_fechou';
 const welcomeEventsSent = new Set<string>();

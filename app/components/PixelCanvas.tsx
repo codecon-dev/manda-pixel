@@ -1633,7 +1633,7 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus, grid
         )}
         {arrival.open && (
           <div className="hidden sm:block mt-1 pointer-events-auto self-start w-full max-w-md">
-            <ArrivalCard spots={arrival.spots} onChoose={arrival.choose} onClose={arrival.close} />
+            <ArrivalCard spots={arrival.spots} onChoose={arrival.choose} onClose={arrival.close} onCta={arrival.ctaClicked} onChooseSpace={chooseSpaceFromWelcome} />
           </div>
         )}
       </header>
@@ -1714,7 +1714,7 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus, grid
         )}
         {arrival.open && (
           <div className="sm:hidden mb-1 pointer-events-auto">
-            <ArrivalCard compact spots={arrival.spots} onChoose={arrival.choose} onClose={arrival.close} />
+            <ArrivalCard compact spots={arrival.spots} onChoose={arrival.choose} onClose={arrival.close} onCta={arrival.ctaClicked} onChooseSpace={chooseSpaceFromWelcome} />
           </div>
         )}
         {selectedArea ? (

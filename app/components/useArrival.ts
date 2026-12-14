@@ -12,7 +12,7 @@ import {
   shouldShowArrival,
   spotWindow,
 } from '../lib/arrival.ts';
-import { trackChegadaEscolheu, trackChegadaFechou, trackChegadaVista } from '../lib/analytics';
+import { trackChegadaCta, trackChegadaEscolheu, trackChegadaFechou, trackChegadaVista } from '../lib/analytics';
 import type { SelectAndOpen } from './useSelectAndOpen';
 
 export interface ArrivalSpot {
@@ -74,6 +74,12 @@ export function useArrival(gridReady: boolean, blocks: readonly GridRect[], sele
     hide();
   }, [hide]);
 
+  /** Botao principal: registra o clique e tira o cartao da frente; quem chama abre a compra. */
+  const ctaClicked = useCallback(() => {
+    trackChegadaCta();
+    hide();
+  }, [hide]);
+
   const choose = useCallback(
     (index: number) => {
       const spot = spots?.[index];
@@ -95,5 +101,5 @@ export function useArrival(gridReady: boolean, blocks: readonly GridRect[], sele
     return () => window.removeEventListener('keydown', onKey);
   }, [open, close]);
 
-  return { open, spots: spots ?? [], choose, close };
+  return { open, spots: spots ?? [], choose, close, ctaClicked };
 }

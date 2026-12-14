@@ -1,5 +1,6 @@
 import { MIN_BLOCK_PRICE_BRL, PIXEL_PRICE_BRL } from '../lib/constants.ts';
 import { trackBoasVindasCta, trackBoasVindasFechou } from '../lib/analytics.ts';
+import { CTA_LABEL, HOOK_TAIL_SENTENCE, HOOK_TITLE } from './cta-copy.ts';
 
 const LINK_CLASS =
   'text-brand-purple font-semibold underline underline-offset-2 hover:text-brand-purpleDark rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-purple';
@@ -11,7 +12,6 @@ type WelcomeCardProps = {
   compact?: boolean;
 };
 
-const CTA_LABEL = `Escolher espaço · R$ ${MIN_BLOCK_PRICE_BRL}`;
 const DISMISS_LABEL = 'Fechar mensagem de boas-vindas';
 
 /** Banner curto do mobile: titulo em 1 linha; texto e CTA na mesma linha, sempre visiveis (sem scroll). */
@@ -19,7 +19,7 @@ function CompactWelcome({ onDismiss, onChooseSpace }: Omit<WelcomeCardProps, 'co
   return (
     <div className="bg-white border-2 border-brand-purple/20 shadow-md rounded-2xl p-2.5 text-stone-900 flex flex-col gap-1">
       <div className="flex items-center justify-between gap-2 shrink-0">
-        <h2 className="min-w-0 truncate text-sm font-pixel text-stone-950 leading-tight">Bem-vindo ao Manda Pixel</h2>
+        <h2 className="min-w-0 truncate text-sm font-extrabold text-stone-950 leading-tight">{HOOK_TITLE}</h2>
         <button
           onClick={onDismiss}
           className="shrink-0 size-10 -my-2.5 -mr-2 flex items-center justify-center text-stone-700 hover:text-stone-900 font-bold text-sm rounded-lg hover:bg-stone-100 transition leading-none"
@@ -30,7 +30,7 @@ function CompactWelcome({ onDismiss, onChooseSpace }: Omit<WelcomeCardProps, 'co
       </div>
       <div className="flex items-center gap-2 shrink-0">
         <p className="flex-1 min-w-0 text-xs leading-snug text-stone-900 line-clamp-2 text-pretty">
-          Bloco a partir de R$ {MIN_BLOCK_PRICE_BRL}, no ar para sempre.
+          {HOOK_TAIL_SENTENCE}
         </p>
         <button
           onClick={onChooseSpace}

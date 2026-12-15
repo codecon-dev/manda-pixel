@@ -87,6 +87,8 @@ export default function AdImagePicker({ targetW, targetH, onImage, onTextUsed }:
 
   return (
     <div className="space-y-2">
+      <AdTextOption disabled={busy} onUse={handleText} />
+      <OrDivider />
       <input
         id="ad-image-file"
         type="file"
@@ -111,18 +113,16 @@ export default function AdImagePicker({ targetW, targetH, onImage, onTextUsed }:
           {error}
         </p>
       )}
-      <OrDivider />
-      <AdTextOption disabled={busy} onUse={handleText} />
     </div>
   );
 }
 
 function OrDivider() {
   return (
-    <div className="flex items-center gap-2 text-[11px] text-stone-600" aria-hidden="true">
-      <span className="h-px flex-1 bg-stone-200" />
-      ou
-      <span className="h-px flex-1 bg-stone-200" />
+    <div className="flex items-center gap-2 text-xs font-semibold text-stone-700">
+      <span className="h-px flex-1 bg-stone-200" aria-hidden="true" />
+      ou envie seu logo/imagem
+      <span className="h-px flex-1 bg-stone-200" aria-hidden="true" />
     </div>
   );
 }
@@ -139,7 +139,7 @@ function AdTextOption({ disabled, onUse }: AdTextOptionProps) {
 
   return (
     <div className="p-3 bg-stone-50 rounded-2xl border border-stone-200 space-y-2">
-      <p className="font-bold text-stone-900 text-xs text-pretty">Não tem logo? Escreva o nome do projeto</p>
+      <p className="font-bold text-stone-900 text-xs text-pretty">Escreva o nome do projeto</p>
       <div className="space-y-1">
         <div className="flex justify-between items-center">
           <label htmlFor="ad-text-image" className="font-bold text-stone-900 text-xs">

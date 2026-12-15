@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import BuyPanelCrop from './BuyPanelCrop';
 import { validateAdInput, normalizeLink, ModerationResult } from '../lib/moderation';
 import { motivoDoBloqueio } from '../lib/block-reason';
 import { trackCheckoutIniciado, captureCheckoutError } from '../lib/analytics';
-import { listMissing } from '../lib/buy-missing';
+import { listMissingItems, type MissingItem } from '../lib/buy-missing';
 import { exceedsOrderLimit, ORDER_LIMIT_MSG } from '../lib/order-limits';
 import { BLOCK_SIZE } from '../lib/constants';
 import { useBuyPanelTracking } from './useBuyPanelTracking';
@@ -13,6 +13,9 @@ import { useBuyPanelTracking } from './useBuyPanelTracking';
 /** Botao de -/+ do tamanho: alvo de toque de 40x40px e simbolo na cor do texto principal. */
 const STEP_BUTTON =
   'size-10 shrink-0 flex items-center justify-center rounded-lg bg-white border border-stone-400 text-base font-bold text-stone-900 hover:bg-stone-100 transition disabled:bg-stone-100 disabled:border-stone-300 disabled:text-stone-600 disabled:hover:bg-stone-100 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-purple';
+
+/** Alvo do item "imagem" quando o recorte ja esta aberto (o campo de texto some). */
+const IMAGE_SECTION_ID = 'ad-image-section';
 
 export interface BuyPanelProps {
   isOpen: boolean;
@@ -57,7 +60,22 @@ export default function BuyPanel({
       acceptedTerms,
     });
   }, [title, linkUrl, croppedImage, acceptedTerms]);
-  const missing = listMissing(moderation.fieldErrors, Boolean(croppedImage));
+  const missing = listMissingItems(moderation.fieldErrors, Boolean(croppedImage));
+  const formRef = useRef<HTMLFormElement>(null);
+  const termsRef = useRef<HTMLInputElement>(null);
+
+  /** Item da lista "Falta:": rola ate o campo e poe o foco nele (termos fica no rodape). */
+  const focusMissing = (item: MissingItem) => {
+    const form = formRef.current;
+    const target =
+      item.key === 'termos'
+        ? termsRef.current
+        : (form?.querySelector<HTMLElement>(`#${item.fieldId}`) ??
+          (item.key === 'imagem' ? form?.querySelector<HTMLElement>(`#${IMAGE_SECTION_ID}`) : null));
+    if (!target) return;
+    target.scrollIntoView({ block: 'center' });
+    target.focus({ preventScroll: true });
+  };
   const tracking = useBuyPanelTracking(isOpen, pixels, {
     hasImage: Boolean(croppedImage),
     titleOk: !moderation.fieldErrors.title,
@@ -167,7 +185,7 @@ export default function BuyPanel({
         </div>
 
         {/* Formulario com Scroll */}
-        <form id="buy-form" onSubmit={handleSubmit} className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 pb-4 sm:pb-4 scroll-pb-4 space-y-4 text-xs">
+        <form id="buy-form" ref={formRef} onSubmit={handleSubmit} className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 pb-4 sm:pb-4 scroll-pb-4 space-y-4 text-xs">
           {/* Card de Coordenadas e Ajuste de Tamanho */}
           <div className="p-3.5 bg-stone-50 rounded-2xl border border-stone-200 space-y-3">
             <div className="flex justify-between items-center text-stone-700">
@@ -249,14 +267,16 @@ export default function BuyPanel({
             </div>
           </div>
 
-          {/* Upload e Recorte */}
-          <BuyPanelCrop
-            targetW={selection.w}
-            targetH={selection.h}
-            onCroppedChange={handleCroppedChange}
-            onTextUsed={(text) => setTitle((prev) => (prev.trim() ? prev : text))}
-            error={touched ? moderation.fieldErrors.image : undefined}
-          />
+          {/* Texto ou upload, e recorte */}
+          <div id={IMAGE_SECTION_ID} tabIndex={-1} className="focus:outline-none">
+            <BuyPanelCrop
+              targetW={selection.w}
+              targetH={selection.h}
+              onCroppedChange={handleCroppedChange}
+              onTextUsed={(text) => setTitle((prev) => (prev.trim() ? prev : text))}
+              error={touched ? moderation.fieldErrors.image : undefined}
+            />
+          </div>
 
           {/* Titulo / Tooltip */}
           <div className="space-y-1">
@@ -302,24 +322,6 @@ export default function BuyPanel({
             )}
           </div>
 
-          {/* Termos de Uso */}
-          <div className="space-y-1 pt-1">
-            <label className="flex items-start gap-2 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={acceptedTerms}
-                onChange={(e) => setAcceptedTerms(e.target.checked)}
-                className="mt-0.5 rounded text-brand-purple focus:ring-purple-700"
-              />
-              <span className="text-[11px] text-stone-600 leading-snug">
-                Concordo com os termos. Proibido conteudo adulto, apostas, cripto, politica partidaria ou conteudo ilegal.
-              </span>
-            </label>
-            {touched && moderation.fieldErrors.terms && (
-              <p className="text-[11px] text-rose-600 font-medium">{moderation.fieldErrors.terms}</p>
-            )}
-          </div>
-
           {/* Status de Moderacao Instantanea */}
           {touched && moderation.moderationReason && (
             <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-[11px] font-medium">
@@ -337,12 +339,40 @@ export default function BuyPanel({
           )}
 
           {missing.length > 0 && (
-            <p className="text-sm text-stone-600" aria-live="polite">
-              Falta: {missing.join(', ')}
+            <p className="flex items-center gap-x-1 whitespace-nowrap overflow-x-auto text-xs text-stone-600" aria-live="polite">
+              <span>Falta:</span>
+              {missing.map((item, i) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => focusMissing(item)}
+                  className="min-h-8 px-0.5 rounded font-semibold text-brand-purple underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-purple"
+                >
+                  {item.label}
+                  {i < missing.length - 1 ? ',' : ''}
+                </button>
+              ))}
             </p>
           )}
 
-          <div>
+          <div className="space-y-2">
+            <label className="flex items-center gap-2 min-h-8 cursor-pointer select-none text-xs text-stone-700">
+              <input
+                id="ad-terms"
+                ref={termsRef}
+                type="checkbox"
+                checked={acceptedTerms}
+                onChange={(e) => setAcceptedTerms(e.target.checked)}
+                aria-invalid={touched && Boolean(moderation.fieldErrors.terms)}
+                className="size-4 rounded text-brand-purple focus:ring-purple-700"
+              />
+              <span>
+                Li e aceito os{' '}
+                <a href="/termos" target="_blank" rel="noopener" className="font-semibold text-brand-purple underline underline-offset-2">
+                  Termos
+                </a>
+              </span>
+            </label>
             <button
               type="submit"
               form="buy-form"
@@ -353,13 +383,6 @@ export default function BuyPanel({
                 ? 'Reservando pixels...'
                 : `Continuar para pagamento (R$ ${price.toLocaleString('pt-BR')},00)`}
             </button>
-            <p className="mt-2 text-center text-[11px] text-stone-600">
-              Ao comprar você aceita os{' '}
-              <a href="/termos" target="_blank" rel="noopener" className="font-semibold text-brand-purple underline underline-offset-2">
-                Termos
-              </a>
-              .
-            </p>
           </div>
         </div>
       </div>

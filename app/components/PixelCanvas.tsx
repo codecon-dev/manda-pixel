@@ -23,6 +23,7 @@ import SharePositionButton from './SharePositionButton';
 import { useFocusSelection } from './useFocusSelection';
 import { useQuickPick } from './useQuickPick';
 import { useSelectAndOpen } from './useSelectAndOpen';
+import { useTapToOpen } from './useTapToOpen';
 import { useInitialBloco } from './useInitialBloco';
 import { useArrival, welcomeBlockedByArrival } from './useArrival';
 import ArrivalCard from './ArrivalCard';
@@ -1209,7 +1210,9 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus, grid
 
           const fits = (w: number, h: number) => isAreaFree(blockX, blockY, w, h, blocksRef.current);
           reportAreaTocada(fits(targetW, targetH) || fits(10, 10) || fits(5, 5));
-          if (isAreaFree(blockX, blockY, targetW, targetH, blocksRef.current)) {
+          if (interactionModeRef.current !== 'pinch' && tapToOpen(e.pointerType, worldPoint.x, worldPoint.y)) {
+            // Toque no celular: 5x5 selecionado e painel aberto no mesmo toque (useTapToOpen)
+          } else if (isAreaFree(blockX, blockY, targetW, targetH, blocksRef.current)) {
             setSelectedArea({ x: blockX, y: blockY, w: targetW, h: targetH });
           } else if (isAreaFree(blockX, blockY, 10, 10, blocksRef.current)) {
             setSelectedArea({ x: blockX, y: blockY, w: 10, h: 10 });
@@ -1361,6 +1364,8 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus, grid
     if (cur) trackBlocoSelecionado({ pixels: cur.w * cur.h, x: cur.x, y: cur.y, origem: 'grade' });
     setBuyPanelOpen(true);
   }, []);
+  const isFreeNow = useCallback((x: number, y: number, w: number, h: number) => isAreaFree(x, y, w, h, blocksRef.current), []);
+  const tapToOpen = useTapToOpen({ isFree: isFreeNow, selectedAreaRef, setSelectedArea, openBuyPanel: handleOpenBuyPanel });
 
   const openBuyPanelDirect = useCallback(() => setBuyPanelOpen(true), []);
   const selectAndOpen = useSelectAndOpen({ selectedAreaRef, setSelectedArea, animateTo: smoothAnimateTo, openBuyPanel: openBuyPanelDirect });

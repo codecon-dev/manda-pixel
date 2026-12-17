@@ -168,9 +168,9 @@ export default function BuyPanel({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex sm:justify-end justify-center items-end sm:items-stretch">
-      <div className="w-full sm:w-[420px] max-h-90-screen-safe sm:max-h-screen-safe bg-white shadow-2xl flex flex-col rounded-t-3xl sm:rounded-none sm:border-l border-stone-200 overflow-hidden animate-in slide-in-from-bottom sm:slide-in-from-right duration-200">
+      <div className="w-full sm:w-[420px] h-[92dvh] max-h-[92dvh] sm:h-auto sm:max-h-screen-safe bg-white shadow-2xl flex flex-col rounded-t-3xl sm:rounded-none sm:border-l border-stone-200 overflow-hidden animate-in slide-in-from-bottom sm:slide-in-from-right duration-200">
         {/* Cabecalho */}
-        <div className="shrink-0 p-4 sm:p-5 border-b border-stone-200 flex items-center justify-between bg-stone-50">
+        <div className="shrink-0 px-4 py-3 sm:p-5 border-b border-stone-200 flex items-center justify-between bg-stone-50">
           <div>
             <h2 className="text-base font-extrabold text-stone-900">Comprar Pixels</h2>
             <p className="text-xs text-stone-600 font-medium">Configure seu anúncio na grade</p>
@@ -185,9 +185,9 @@ export default function BuyPanel({
         </div>
 
         {/* Formulario com Scroll */}
-        <form id="buy-form" ref={formRef} onSubmit={handleSubmit} className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 pb-4 sm:pb-4 scroll-pb-4 space-y-4 text-xs">
+        <form id="buy-form" ref={formRef} onSubmit={handleSubmit} className="flex-1 min-h-[45%] sm:min-h-0 overflow-y-auto overscroll-contain p-4 pt-3 sm:p-5 pb-8 sm:pb-4 scroll-pb-8 sm:scroll-pb-4 space-y-3 sm:space-y-4 text-xs">
           {/* Card de Coordenadas e Ajuste de Tamanho */}
-          <div className="p-3.5 bg-stone-50 rounded-2xl border border-stone-200 space-y-3">
+          <div className="p-3 sm:p-3.5 bg-stone-50 rounded-2xl border border-stone-200 space-y-2 sm:space-y-3">
             <div className="flex justify-between items-center text-stone-700">
               <span>Posição no mapa:</span>
               <span className="flex items-center gap-2">
@@ -331,32 +331,33 @@ export default function BuyPanel({
         </form>
 
         {/* Rodape irmao do form rolavel (fora dele, sem fixed/absolute): erro do servidor, o que falta e botao de pagar */}
-        <div className="relative shrink-0 border-t border-stone-300 bg-white shadow-[0_-6px_12px_-8px_rgb(0_0_0/0.3)] p-4 sm:p-5 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-2">
+        <div className="relative z-10 shrink-0 border-t-2 sm:border-t border-stone-300 bg-white shadow-[0_-4px_12px_rgba(0,0,0,0.12)] sm:shadow-[0_-6px_12px_-8px_rgb(0_0_0/0.3)] p-3 sm:p-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-[max(1rem,env(safe-area-inset-bottom))] space-y-1.5 sm:space-y-2">
           {errorMessage && (
-            <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-[11px] font-medium leading-relaxed">
+            <div className="p-2 sm:p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-[11px] font-medium leading-snug line-clamp-2 sm:line-clamp-none">
               {errorMessage}
             </div>
           )}
 
           {missing.length > 0 && (
-            <p className="flex items-center gap-x-1 whitespace-nowrap overflow-x-auto text-xs text-stone-600" aria-live="polite">
-              <span>Falta:</span>
+            <p className="flex items-center gap-x-1 whitespace-nowrap overflow-x-auto text-xs text-stone-700" aria-live="polite">
+              <span className="shrink-0">Falta:</span>
               {missing.map((item, i) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => focusMissing(item)}
-                  className="min-h-8 px-0.5 rounded font-semibold text-brand-purple underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-purple"
-                >
-                  {item.label}
-                  {i < missing.length - 1 ? ',' : ''}
-                </button>
+                <span key={item.key} className="flex shrink-0 items-center gap-x-1">
+                  <button
+                    type="button"
+                    onClick={() => focusMissing(item)}
+                    className="min-h-8 px-0.5 rounded font-semibold text-brand-purple underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-purple"
+                  >
+                    {item.label}
+                  </button>
+                  {i < missing.length - 1 && <span aria-hidden="true">·</span>}
+                </span>
               ))}
             </p>
           )}
 
-          <div className="space-y-2">
-            <label className="flex items-center gap-2 min-h-8 cursor-pointer select-none text-xs text-stone-700">
+          <div className="space-y-1.5 sm:space-y-2">
+            <label className="flex items-center gap-2 min-h-8 cursor-pointer select-none whitespace-nowrap text-xs text-stone-700">
               <input
                 id="ad-terms"
                 ref={termsRef}
@@ -367,9 +368,9 @@ export default function BuyPanel({
                 className="size-4 rounded text-brand-purple focus:ring-purple-700"
               />
               <span>
-                Li e aceito os{' '}
+                Aceito os{' '}
                 <a href="/termos" target="_blank" rel="noopener" className="font-semibold text-brand-purple underline underline-offset-2">
-                  Termos
+                  termos
                 </a>
               </span>
             </label>
@@ -377,7 +378,7 @@ export default function BuyPanel({
               type="submit"
               form="buy-form"
               disabled={isSubmitting}
-              className="w-full py-3 rounded-2xl bg-brand-purple hover:bg-brand-purpleDark text-white font-bold text-xs shadow-md transition disabled:opacity-50"
+              className="w-full py-3 rounded-2xl bg-brand-purple hover:bg-brand-purpleDark text-white font-bold text-xs shadow-md transition disabled:bg-stone-300 disabled:text-stone-700 disabled:hover:bg-stone-300 disabled:shadow-none disabled:cursor-not-allowed"
             >
               {isSubmitting
                 ? 'Reservando pixels...'

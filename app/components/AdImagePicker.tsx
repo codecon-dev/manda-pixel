@@ -86,7 +86,7 @@ export default function AdImagePicker({ targetW, targetH, onImage, onTextUsed }:
   };
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 mb-2 sm:mb-0">
       <AdTextOption disabled={busy} onUse={handleText} />
       <OrDivider />
       <input
@@ -99,12 +99,12 @@ export default function AdImagePicker({ targetW, targetH, onImage, onTextUsed }:
       />
       <label
         htmlFor="ad-image-file"
-        className="block border-2 border-dashed border-stone-300 hover:border-purple-600 bg-stone-50 hover:bg-purple-50/30 rounded-2xl p-5 text-center cursor-pointer transition peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-purple"
+        className="block border-2 border-dashed border-stone-300 hover:border-purple-600 bg-stone-50 hover:bg-purple-50/30 rounded-2xl p-4 sm:p-5 text-center cursor-pointer transition peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-purple"
       >
         <span className="block text-stone-700 text-xs font-semibold">
           {busy ? 'Preparando a imagem...' : 'Clique para selecionar PNG, JPG ou WebP'}
         </span>
-        <span className="block text-stone-600 text-[13px] leading-snug mt-1 text-pretty">
+        <span className="block text-stone-600 text-xs sm:text-[13px] leading-snug mt-1 text-pretty">
           Foto grande do celular? A gente reduz. Será recortada no formato do seu bloco ({targetW}x{targetH} px).
         </span>
       </label>
@@ -139,7 +139,7 @@ function AdTextOption({ disabled, onUse }: AdTextOptionProps) {
 
   return (
     <div className="p-3 bg-stone-50 rounded-2xl border border-stone-200 space-y-2">
-      <p className="font-bold text-stone-900 text-xs text-pretty">Escreva o nome do projeto</p>
+      <p className="hidden sm:block font-bold text-stone-900 text-xs text-pretty">Escreva o nome do projeto</p>
       <div className="space-y-1">
         <div className="flex justify-between items-center">
           <label htmlFor="ad-text-image" className="font-bold text-stone-900 text-xs">
@@ -154,7 +154,7 @@ function AdTextOption({ disabled, onUse }: AdTextOptionProps) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Ex: Padaria do Zé"
-          className="w-full min-h-11 px-3 py-2 rounded-xl border border-stone-300 text-stone-900 placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-purple-700 font-medium text-base sm:text-xs"
+          className="w-full min-h-11 px-3 py-2 rounded-xl border border-stone-300 bg-white text-stone-900 placeholder:text-stone-600 focus:outline-none focus:ring-2 focus:ring-purple-700 font-medium text-base sm:text-xs"
         />
       </div>
       <div className="flex items-center gap-1" role="group" aria-label="Cor de fundo">
@@ -178,7 +178,7 @@ function AdTextOption({ disabled, onUse }: AdTextOptionProps) {
         type="button"
         disabled={!canUse}
         onClick={() => onUse(text.trim(), color)}
-        className={`w-full min-h-11 rounded-xl bg-brand-purple hover:bg-brand-purpleDark text-white font-bold text-xs transition disabled:bg-stone-200 disabled:text-stone-600 disabled:hover:bg-stone-200 disabled:cursor-not-allowed ${FOCUS_RING}`}
+        className={`w-full min-h-11 rounded-xl bg-brand-purple hover:bg-brand-purpleDark text-white font-bold text-xs transition disabled:bg-white disabled:text-stone-700 disabled:border disabled:border-stone-400 disabled:hover:bg-white disabled:cursor-not-allowed ${FOCUS_RING}`}
       >
         Usar este texto
       </button>

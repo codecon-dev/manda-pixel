@@ -18,6 +18,7 @@ import { trackBlocoSelecionado } from '../lib/analytics';
 import { useCheckoutReturn } from './useCheckoutReturn';
 import { useAreaTocada } from './useAreaTocada';
 import WelcomeCard from './WelcomeCard';
+import MobileMoreMenu from './MobileMoreMenu';
 import ExperimentDay from './ExperimentDay';
 import SharePositionButton from './SharePositionButton';
 import { useFocusSelection } from './useFocusSelection';
@@ -1586,7 +1587,7 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus, grid
           </div>
 
           {/* Pílula de Código Aberto & Links institucionais */}
-          <div className="pointer-events-auto max-w-full w-full sm:w-auto flex flex-nowrap overflow-x-auto items-center justify-center gap-x-3 sm:gap-x-1.5 gap-y-0.5 bg-white border border-stone-300 shadow-sm px-2.5 sm:px-2 py-1.5 rounded-xl text-[11px] font-bold text-stone-800">
+          <div className="pointer-events-auto relative max-w-full w-full sm:w-auto flex flex-wrap sm:flex-nowrap sm:overflow-x-auto items-center justify-center gap-x-3 sm:gap-x-1.5 gap-y-0.5 bg-white border border-stone-300 shadow-sm px-2.5 sm:px-2 py-1.5 rounded-xl text-[13px] sm:text-[11px] font-bold text-stone-900 sm:text-stone-800">
             <a
               href="https://github.com/codecon-dev/manda-pixel"
               target="_blank"
@@ -1616,7 +1617,7 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus, grid
               Privacidade
             </a>
             <span className="hidden sm:inline text-stone-600 md:hidden">•</span>
-            <a href="/diario" className="md:hidden whitespace-nowrap hover:text-purple-950 transition">
+            <a href="/diario" className="hidden sm:inline md:hidden whitespace-nowrap hover:text-purple-950 transition">
               Diário
             </a>
             <span className="hidden sm:inline text-stone-600 md:hidden">•</span>
@@ -1624,9 +1625,10 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus, grid
               Time
             </a>
             <span className="hidden sm:inline text-stone-600 md:hidden">•</span>
-            <a href="/painel" className="md:hidden whitespace-nowrap hover:text-purple-950 transition">
+            <a href="/painel" className="hidden sm:inline md:hidden whitespace-nowrap hover:text-purple-950 transition">
               Painel
             </a>
+            <MobileMoreMenu />
           </div>
         </div>
 
@@ -1713,7 +1715,7 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus, grid
       <div ref={bottomHudRef} className="absolute bottom-3 inset-x-3 sm:bottom-6 sm:inset-x-6 pb-[env(safe-area-inset-bottom)] pointer-events-none z-20 flex flex-col sm:flex-row items-stretch sm:items-end justify-between gap-3 sm:gap-2.5">
         {/* BOAS-VINDAS NO MOBILE: NO FLUXO DA BARRA INFERIOR, LOGO ACIMA DELA, CENTRO LIVRE */}
         {showWelcome && (
-          <div className="sm:hidden mb-1 pointer-events-auto max-h-22-screen-safe flex flex-col animate-in fade-in slide-in-from-bottom-3 duration-200">
+          <div className="sm:hidden mb-1 shrink-0 pointer-events-auto max-h-22-screen-safe flex flex-col animate-in fade-in slide-in-from-bottom-3 duration-200">
             <WelcomeCard compact onDismiss={dismissWelcome} onChooseSpace={chooseSpaceFromWelcome} />
           </div>
         )}

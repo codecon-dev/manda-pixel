@@ -30,12 +30,12 @@ export default function ExperimentDay() {
     return () => window.clearInterval(timer);
   }, []);
 
-  if (status === null) return <span className="block h-3.5" aria-hidden="true" />;
+  if (status === null) return <span className="block h-4 sm:h-3.5" aria-hidden="true" />;
 
   return (
     <a
       href="/diario"
-      className="block h-3.5 whitespace-nowrap text-[11px] leading-[15px] font-bold text-stone-800 hover:text-brand-purple hover:underline focus-visible:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-purple rounded-sm underline-offset-2"
+      className="block h-4 sm:h-3.5 whitespace-nowrap text-[13px] leading-4 sm:text-[11px] sm:leading-[15px] font-bold text-stone-900 sm:text-stone-800 hover:text-brand-purple hover:underline focus-visible:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-purple rounded-sm underline-offset-2"
     >
       {statusText(status)}
     </a>

@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { prepararImagem, gerarImagemTexto, ImagePrepError } from '../lib/image-prep.ts';
+import { prepararImagem, ImagePrepError } from '../lib/image-prep.ts';
 import { trackImagemErro, trackImagemPreparada, trackPainelImagemArquivo } from '../lib/analytics';
-import { AD_TEXT_COLORS, AD_TEXT_MAX } from '../lib/constants.ts';
 import type { ImagePrepMotivo } from '../../types/image-prep.ts';
 
 const ERROR_MESSAGES: Record<ImagePrepMotivo, string> = {
@@ -11,20 +10,11 @@ const ERROR_MESSAGES: Record<ImagePrepMotivo, string> = {
   leitura: 'Não deu para ler esse arquivo. Escolha de novo ou tente outro.',
   tamanho: 'Não deu para deixar essa imagem com até 500 KB. Tente uma foto menor.',
 };
-const COLOR_NAMES: Record<(typeof AD_TEXT_COLORS)[number], string> = {
-  '#6A3378': 'Roxo',
-  '#4F2459': 'Roxo escuro',
-  '#FCD953': 'Amarelo',
-  '#FFFFFF': 'Branco',
-};
-const FOCUS_RING = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-purple';
 
 interface AdImagePickerProps {
   targetW: number;
   targetH: number;
   onImage: (img: HTMLImageElement) => void;
-  /** Texto usado para gerar a imagem (para preencher o texto alternativo). */
-  onTextUsed: (text: string) => void;
 }
 
 function loadImage(file: File): Promise<HTMLImageElement> {
@@ -41,22 +31,19 @@ function loadImage(file: File): Promise<HTMLImageElement> {
   });
 }
 
-export default function AdImagePicker({ targetW, targetH, onImage, onTextUsed }: AdImagePickerProps) {
+export default function AdImagePicker({ targetW, targetH, onImage }: AdImagePickerProps) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const pixels = targetW * targetH;
 
-  const applyFile = async (
-    produce: () => Promise<{ file: File; origem: 'comprimida' | 'texto' | null }>,
-    fromUserFile: boolean,
-  ) => {
+  const applyFile = async (produce: () => Promise<{ file: File; comprimida: boolean }>) => {
     setError(null);
     setBusy(true);
     try {
-      const { file, origem } = await produce();
+      const { file, comprimida } = await produce();
       const img = await loadImage(file);
-      if (origem) trackImagemPreparada({ pixels, origem });
-      if (fromUserFile) trackPainelImagemArquivo(pixels);
+      if (comprimida) trackImagemPreparada({ pixels });
+      trackPainelImagemArquivo(pixels);
       onImage(img);
     } catch (err) {
       const motivo: ImagePrepMotivo = err instanceof ImagePrepError ? err.motivo : 'leitura';
@@ -73,22 +60,12 @@ export default function AdImagePicker({ targetW, targetH, onImage, onTextUsed }:
     if (!file) return;
     void applyFile(async () => {
       const prepared = await prepararImagem(file, targetW, targetH);
-      return { file: prepared.file, origem: prepared.comprimida ? 'comprimida' : null };
-    }, true);
-  };
-
-  const handleText = (text: string, color: string) => {
-    void applyFile(async () => {
-      const file = await gerarImagemTexto(text, color, targetW, targetH);
-      onTextUsed(text);
-      return { file, origem: 'texto' };
-    }, false);
+      return { file: prepared.file, comprimida: prepared.comprimida };
+    });
   };
 
   return (
     <div className="space-y-2 mb-2 sm:mb-0">
-      <AdTextOption disabled={busy} onUse={handleText} />
-      <OrDivider />
       <input
         id="ad-image-file"
         type="file"
@@ -113,75 +90,6 @@ export default function AdImagePicker({ targetW, targetH, onImage, onTextUsed }:
           {error}
         </p>
       )}
-    </div>
-  );
-}
-
-function OrDivider() {
-  return (
-    <div className="flex items-center gap-2 text-xs font-semibold text-stone-700">
-      <span className="h-px flex-1 bg-stone-200" aria-hidden="true" />
-      ou envie seu logo/imagem
-      <span className="h-px flex-1 bg-stone-200" aria-hidden="true" />
-    </div>
-  );
-}
-
-interface AdTextOptionProps {
-  disabled: boolean;
-  onUse: (text: string, color: string) => void;
-}
-
-function AdTextOption({ disabled, onUse }: AdTextOptionProps) {
-  const [text, setText] = useState('');
-  const [color, setColor] = useState<string>(AD_TEXT_COLORS[0]);
-  const canUse = text.trim().length > 0 && !disabled;
-
-  return (
-    <div className="p-3 bg-stone-50 rounded-2xl border border-stone-200 space-y-2">
-      <p className="hidden sm:block font-bold text-stone-900 text-xs text-pretty">Escreva o nome do projeto</p>
-      <div className="space-y-1">
-        <div className="flex justify-between items-center">
-          <label htmlFor="ad-text-image" className="font-bold text-stone-900 text-xs">
-            Texto do anúncio
-          </label>
-          <span className="text-[11px] text-stone-500 tabular-nums">{text.length}/{AD_TEXT_MAX}</span>
-        </div>
-        <input
-          id="ad-text-image"
-          type="text"
-          maxLength={AD_TEXT_MAX}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Ex: Padaria do Zé"
-          className="w-full min-h-11 px-3 py-2 rounded-xl border border-stone-300 bg-white text-stone-900 placeholder:text-stone-600 focus:outline-none focus:ring-2 focus:ring-purple-700 font-medium text-base sm:text-xs"
-        />
-      </div>
-      <div className="flex items-center gap-1" role="group" aria-label="Cor de fundo">
-        {AD_TEXT_COLORS.map((c) => (
-          <button
-            key={c}
-            type="button"
-            aria-pressed={color === c}
-            aria-label={COLOR_NAMES[c]}
-            onClick={() => setColor(c)}
-            className={`size-11 flex items-center justify-center rounded-full ${FOCUS_RING}`}
-          >
-            <span
-              className={`size-8 rounded-full border ${color === c ? 'border-stone-900 ring-2 ring-stone-900 ring-offset-2' : 'border-stone-300'}`}
-              style={{ backgroundColor: c }}
-            />
-          </button>
-        ))}
-      </div>
-      <button
-        type="button"
-        disabled={!canUse}
-        onClick={() => onUse(text.trim(), color)}
-        className={`w-full min-h-11 rounded-xl bg-brand-purple hover:bg-brand-purpleDark text-white font-bold text-xs transition disabled:bg-white disabled:text-stone-700 disabled:border disabled:border-stone-400 disabled:hover:bg-white disabled:cursor-not-allowed ${FOCUS_RING}`}
-      >
-        Usar este texto
-      </button>
     </div>
   );
 }

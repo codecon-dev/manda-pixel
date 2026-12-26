@@ -14,10 +14,12 @@ interface CropFrameProps {
   targetH: number;
   /** Deslocamento do arraste em unidades do bloco; quem recebe faz o clamp. */
   onDrag: (dx: number, dy: number) => void;
+  /** false: prévia fixa (imagem criada com texto), sem arrastar. */
+  adjustable?: boolean;
 }
 
 /** Prévia do PNG final (o mesmo que vai pro servidor), arrastável para reposicionar. */
-export default function CropFrame({ previewUrl, targetW, targetH, onDrag }: CropFrameProps) {
+export default function CropFrame({ previewUrl, targetW, targetH, onDrag, adjustable = true }: CropFrameProps) {
   const lastPoint = useRef<{ x: number; y: number } | null>(null);
   const longest = Math.max(targetW, targetH);
   const side = Math.min(CROP_FRAME_MAX_PX, Math.max(CROP_FRAME_MIN_PX, longest * CROP_FRAME_PX_PER_PIXEL));
@@ -46,7 +48,7 @@ export default function CropFrame({ previewUrl, targetW, targetH, onDrag }: Crop
   return (
     <div
       role="img"
-      aria-label={`Prévia do anúncio em ${targetW}x${targetH} pixels. Arraste para ajustar a posição.`}
+      aria-label={`Prévia do anúncio em ${targetW}x${targetH} pixels.${adjustable ? ' Arraste para ajustar a posição.' : ''}`}
       onPointerDown={handleDown}
       onPointerMove={handleMove}
       onPointerUp={handleUp}
@@ -54,9 +56,9 @@ export default function CropFrame({ previewUrl, targetW, targetH, onDrag }: Crop
       style={{
         width: `${(side * targetW) / longest}px`,
         aspectRatio: `${targetW} / ${targetH}`,
-        touchAction: 'none',
+        touchAction: adjustable ? 'none' : undefined,
       }}
-      className="relative overflow-hidden border border-purple-400 bg-white rounded shadow-inner cursor-grab active:cursor-grabbing select-none"
+      className={`relative overflow-hidden border border-purple-400 bg-white rounded shadow-inner select-none ${adjustable ? 'cursor-grab active:cursor-grabbing' : ''}`}
     >
       {previewUrl && (
         <img

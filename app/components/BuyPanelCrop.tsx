@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { cropScale } from '../lib/crop-scale.ts';
 import { dominantColorRatio, BLANK_IMAGE_THRESHOLD } from '../lib/dominant-color.ts';
 import { clampOffset, computeCropRect, defaultCropMode } from '../lib/crop-rect.ts';
@@ -8,6 +8,9 @@ import { CROP_ZOOM_MAX, CROP_ZOOM_MIN, CROP_ZOOM_STEP } from '../lib/constants.t
 import type { CropMode, CropOffset, CropRectInput } from '../../types/crop.ts';
 import CropFrame from './CropFrame';
 import AdImagePicker from './AdImagePicker';
+import AdImageModeToggle, { type AdImageMode } from './AdImageModeToggle';
+import AdTextImageMaker from './AdTextImageMaker';
+import { trackImagemModoTexto, trackImagemTextoGerada } from '../lib/analytics';
 
 const ZERO_OFFSET: CropOffset = { x: 0, y: 0 };
 const CONTAIN_BACKGROUND = '#FFFFFF';
@@ -20,8 +23,10 @@ interface BuyPanelCropProps {
   targetW: number;
   targetH: number;
   onCroppedChange: (dataUrl: string | null) => void;
-  /** Anúncio gerado a partir de texto: o texto digitado. */
+  /** Anúncio criado com texto: o texto digitado. */
   onTextUsed: (text: string) => void;
+  /** Título do anúncio, se já preenchido (texto inicial do modo "Criar com texto"). */
+  title: string;
   error?: string;
 }
 
@@ -30,8 +35,11 @@ export default function BuyPanelCrop({
   targetH,
   onCroppedChange,
   onTextUsed,
+  title,
   error,
 }: BuyPanelCropProps) {
+  const [mode, setMode] = useState<AdImageMode>('enviar');
+  const textGeneratedSent = useRef(false);
   const [blankWarning, setBlankWarning] = useState<boolean>(false);
   const [imgObj, setImgObj] = useState<HTMLImageElement | null>(null);
   const [cropZoom, setCropZoom] = useState<number>(1);
@@ -117,10 +125,23 @@ export default function BuyPanelCrop({
     onCroppedChange(null);
   };
 
+  const handleModeChange = (next: AdImageMode) => {
+    if (next === mode) return;
+    handleRemove(); // trocar de modo descarta a imagem atual
+    setMode(next);
+    if (next === 'texto') trackImagemModoTexto(targetW * targetH);
+  };
+
+  const handleTextGenerated = () => {
+    if (textGeneratedSent.current) return;
+    textGeneratedSent.current = true;
+    trackImagemTextoGerada(targetW * targetH);
+  };
+
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <label htmlFor="ad-image-file" className="block text-xs font-bold text-stone-900">
+        <label htmlFor={mode === 'enviar' ? 'ad-image-file' : 'ad-text-image'} className="block text-xs font-bold text-stone-900">
           Imagem do anúncio ({targetW}x{targetH} px)
         </label>
         {imgObj && (
@@ -134,8 +155,19 @@ export default function BuyPanelCrop({
         )}
       </div>
 
-      {!imgObj ? (
-        <AdImagePicker targetW={targetW} targetH={targetH} onImage={handleImage} onTextUsed={onTextUsed} />
+      <AdImageModeToggle mode={mode} onChange={handleModeChange} />
+
+      {mode === 'texto' ? (
+        <AdTextImageMaker
+          blockW={targetW}
+          blockH={targetH}
+          defaultText={title}
+          onCroppedChange={onCroppedChange}
+          onGenerated={handleTextGenerated}
+          onTextCommit={onTextUsed}
+        />
+      ) : !imgObj ? (
+        <AdImagePicker targetW={targetW} targetH={targetH} onImage={handleImage} />
       ) : (
         <div className="bg-stone-50 p-3 rounded-2xl border border-stone-200 space-y-3">
           <div className="flex flex-col items-center gap-2 p-2 bg-stone-900/5 rounded-xl overflow-hidden min-h-[90px]">

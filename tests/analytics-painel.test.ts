@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  trackImagemModoTexto,
+  trackImagemTextoGerada,
   trackPainelImagemArquivo,
   trackPainelLinkOk,
 } from '../app/lib/analytics.ts';
@@ -21,6 +23,8 @@ function withPosthog(capture: (name: string, props?: Record<string, unknown>) =>
 const CASES: Array<[string, (pixels: number) => void]> = [
   ['painel_imagem_arquivo', trackPainelImagemArquivo],
   ['painel_link_ok', trackPainelLinkOk],
+  ['imagem_modo_texto', trackImagemModoTexto],
+  ['imagem_texto_gerada', trackImagemTextoGerada],
 ];
 
 for (const [eventName, track] of CASES) {

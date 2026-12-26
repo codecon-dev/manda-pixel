@@ -21,9 +21,29 @@ export const IMAGE_PREP_MIN_SIDE = 200;
 export const IMAGE_PREP_MAX_SIDE = CROP_MAX_SIDE;
 export const IMAGE_PREP_QUALITIES = [0.85, 0.7, 0.55, 0.4] as const;
 export const IMAGE_PREP_ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
-// Anúncio só com texto: limite de caracteres e cores da marca (tailwind.config.ts)
-export const AD_TEXT_MAX = 20;
-export const AD_TEXT_COLORS = ['#6A3378', '#4F2459', '#FCD953', '#FFFFFF'] as const;
+// Anúncio criado com texto: limite de caracteres e cores de fundo (roxo e amarelo vêm de tailwind.config.ts)
+export const AD_TEXT_MAX = 24;
+export const AD_TEXT_BACKGROUNDS = [
+  { name: 'Roxo', hex: '#6A3378' },
+  { name: 'Preto', hex: '#0C0A09' },
+  { name: 'Branco', hex: '#FFFFFF' },
+  { name: 'Amarelo', hex: '#FCD953' },
+  { name: 'Verde', hex: '#16A34A' },
+  { name: 'Azul', hex: '#2563EB' },
+  { name: 'Vermelho', hex: '#DC2626' },
+] as const;
+/** Texto escuro das cores claras (stone-950). */
+export const AD_TEXT_DARK = '#0C0A09';
+export const AD_TEXT_LIGHT = '#FFFFFF';
+/** Margem do texto em cada lado do bloco (8%) e linhas máximas. */
+export const AD_TEXT_MARGIN = 0.08;
+export const AD_TEXT_MAX_LINES = 2;
+export const AD_TEXT_LINE_HEIGHT = 1.15;
+export const AD_TEXT_MIN_FONT_PX = 4;
+export const AD_TEXT_FONT_STEP = 0.92;
+/** Bloco com o lado menor até isto (5x5, 5x10) mostra só as iniciais. */
+export const AD_TEXT_INITIALS_MAX_SIDE = 5;
+export const AD_TEXT_MAX_INITIALS = 2;
 
 // Upload do anúncio (PNG gerado pelo recorte)
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;

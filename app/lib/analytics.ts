@@ -162,10 +162,19 @@ const IMAGEM_ERRO_EVENTO: Record<ImagePrepMotivo, string> = {
   tamanho: 'imagem_erro_tamanho',
 };
 
-/** Imagem do anúncio preparada no navegador. Só pixels do bloco, nada do arquivo. */
-export function trackImagemPreparada(props: { pixels: number; origem: 'comprimida' | 'texto' }): void {
-  const eventName = props.origem === 'texto' ? 'imagem_texto_gerada' : 'imagem_comprimida';
-  captureSafe(eventName, { pixels: props.pixels });
+/** Imagem enviada e comprimida no navegador. Só pixels do bloco, nada do arquivo. */
+export function trackImagemPreparada(props: { pixels: number }): void {
+  captureSafe('imagem_comprimida', { pixels: props.pixels });
+}
+
+/** Escolheu "Criar com texto" no painel de compra. */
+export function trackImagemModoTexto(pixels: number): void {
+  captureSafe('imagem_modo_texto', { pixels });
+}
+
+/** Primeira imagem criada com texto numa abertura do painel (quem chama manda uma vez só). */
+export function trackImagemTextoGerada(pixels: number): void {
+  captureSafe('imagem_texto_gerada', { pixels });
 }
 
 export function trackImagemErro(props: { pixels: number; motivo: ImagePrepMotivo }): void {

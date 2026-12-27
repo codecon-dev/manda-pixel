@@ -28,7 +28,7 @@ export default function MobileMoreMenu() {
       </summary>
       <nav
         aria-label="Mais links"
-        className="absolute right-0 top-full z-30 mt-1 flex w-48 flex-col rounded-2xl border border-stone-300 bg-white p-1 shadow-lg"
+        className="absolute right-0 top-full z-30 mt-1 flex w-48 max-w-[calc(100vw-24px)] flex-col rounded-2xl border border-stone-300 bg-white p-1 shadow-lg"
       >
         {MORE_LINKS.map((link) => (
           <a

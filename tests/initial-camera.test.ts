@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialCamera, mainCluster, rectGap } from '../app/lib/initial-camera.ts';
 import {
+  FIT_MAX_ZOOM,
   HOME_HEADER_INSET,
   INITIAL_CAMERA_MIN_ZOOM,
   WELCOME_CARD_DESKTOP_H,
@@ -52,12 +53,58 @@ test('empate de área e blocos: o mais perto do centro da grade', () => {
   assert.deepEqual(mainCluster([...far, ...near]), near);
 });
 
-test('cluster maior que o piso: zoom fica no piso e centra no centro de massa', () => {
+test('cluster maior que o piso: zoom cai abaixo do piso e a caixa inteira cabe na faixa visível', () => {
   const wide = [{ x: 0, y: 500, w: 400, h: 400 }, { x: 440, y: 500, w: 5, h: 5 }];
-  const cam = initialCamera(wide, MOBILE, LIMITS);
+  const vp = { ...MOBILE, insetTop: 180, insetBottom: 300 };
+  const cam = initialCamera(wide, vp, LIMITS);
   assert.ok(cam);
-  assert.equal(cam.zoom, INITIAL_CAMERA_MIN_ZOOM);
-  assert.ok(cam.x < 222.5 && cam.x > 200);
+  assert.ok(cam.zoom < INITIAL_CAMERA_MIN_ZOOM);
+  assertBoxVisible(cam, { left: 0, top: 500, right: 445, bottom: 900 }, vp);
+});
+
+function assertBoxVisible(
+  cam: { x: number; y: number; zoom: number },
+  box: { left: number; top: number; right: number; bottom: number },
+  vp: { width: number; height: number; insetTop?: number; insetBottom?: number }
+) {
+  const sx = (wx: number) => (wx - cam.x) * cam.zoom + vp.width / 2;
+  const sy = (wy: number) => (wy - cam.y) * cam.zoom + vp.height / 2;
+  assert.ok(sx(box.left) >= 0 && sx(box.right) <= vp.width);
+  assert.ok(sy(box.top) >= (vp.insetTop ?? 0) - 1e-9);
+  assert.ok(sy(box.bottom) <= vp.height - (vp.insetBottom ?? 0) + 1e-9);
+}
+
+test('cluster espalhado: caixa cabe na área visível e zoom nunca passa de FIT_MAX_ZOOM', () => {
+  const spread = [
+    { x: 300, y: 300, w: 20, h: 20 },
+    { x: 340, y: 330, w: 20, h: 20 },
+    { x: 380, y: 360, w: 20, h: 20 },
+    { x: 420, y: 400, w: 30, h: 30 },
+    { x: 460, y: 440, w: 20, h: 20 },
+    { x: 500, y: 480, w: 20, h: 20 },
+  ];
+  const box = { left: 300, top: 300, right: 520, bottom: 500 };
+  for (const vp of [
+    { ...MOBILE, insetTop: 180, insetBottom: 320 },
+    { ...DESKTOP, insetTop: 100, insetBottom: 0 },
+  ]) {
+    const cam = initialCamera(spread, vp, LIMITS);
+    assert.ok(cam);
+    assert.ok(cam.zoom <= FIT_MAX_ZOOM);
+    assertBoxVisible(cam, box, vp);
+  }
+  const tiny = initialCamera([{ x: 500, y: 500, w: 5, h: 5 }], MOBILE, { minZoom: 0.4, maxZoom: 40 });
+  assert.equal(tiny?.zoom, FIT_MAX_ZOOM);
+});
+
+test('pixel isolado distante não muda o enquadramento', () => {
+  const vp = { ...MOBILE, insetTop: 180, insetBottom: 320 };
+  const far = { x: 995, y: 995, w: 5, h: 5 };
+  assert.deepEqual(initialCamera([...CENTRAL, far], vp, LIMITS), initialCamera(CENTRAL, vp, LIMITS));
+});
+
+test('sem anúncios: null, quem chama mantém o centro 500,500', () => {
+  assert.equal(initialCamera([], { ...MOBILE, insetTop: 180, insetBottom: 320 }, LIMITS), null);
 });
 
 test('insets: centro do cluster vai para o meio da faixa visível', () => {

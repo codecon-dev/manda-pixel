@@ -88,20 +88,10 @@ export function mainCluster(rects: readonly AdRect[]): AdRect[] {
   return groups[0] ?? [];
 }
 
-function centerOfMass(rects: readonly AdRect[]): { x: number; y: number } {
-  const area = areaOf(rects);
-  let x = 0;
-  let y = 0;
-  for (const r of rects) {
-    x += (r.x + r.w / 2) * r.w * r.h;
-    y += (r.y + r.h / 2) * r.w * r.h;
-  }
-  return { x: x / area, y: y / area };
-}
-
 /**
- * Câmera inicial da home sem foco na URL: enquadra só o aglomerado principal, com margem,
- * e nunca abaixo do piso de legibilidade. Sem blocos: centro da grade (null, quem chama mantém o padrão).
+ * Câmera inicial da home sem foco na URL: enquadra só o aglomerado principal, com margem.
+ * O piso de legibilidade (INITIAL_CAMERA_MIN_ZOOM) cede quando a caixa do aglomerado não cabe na área visível:
+ * a caixa inteira tem prioridade. Sem blocos: null (quem chama mantém o centro da grade).
  */
 export function initialCamera(
   rects: readonly AdRect[],
@@ -118,10 +108,11 @@ export function initialCamera(
   const pad = 1 + 2 * INITIAL_CAMERA_MARGIN;
   const fitZoom = Math.min(vp.width / ((b.right - b.left) * pad), visibleHeight / ((b.bottom - b.top) * pad));
   const upper = Math.min(FIT_MAX_ZOOM, limits.maxZoom);
-  const lower = Math.min(upper, Math.max(INITIAL_CAMERA_MIN_ZOOM, limits.minZoom));
+  const floor = Math.min(INITIAL_CAMERA_MIN_ZOOM, fitZoom);
+  const lower = Math.min(upper, Math.max(limits.minZoom, floor));
   const zoom = Math.max(lower, Math.min(upper, fitZoom));
 
-  const center = fitZoom < lower ? centerOfMass(cluster) : { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 };
-  // Leva o centro do aglomerado para o meio da faixa visível, não da tela inteira
+  const center = { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 };
+  // Leva o centro da caixa do aglomerado para o meio da faixa visível, não da tela inteira
   return { x: center.x, y: center.y - (insetTop - insetBottom) / 2 / zoom, zoom };
 }

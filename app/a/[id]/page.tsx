@@ -9,7 +9,8 @@ import { safeHttpUrl } from '@/app/lib/safe-url';
 import { adClickPath } from '@/app/lib/ad-rules';
 import { advertiserName } from '@/app/lib/advertisers';
 import type { PublicAd } from '@/types/ads';
-import ShareOnX from '@/app/components/ShareOnX';
+import ShareKit from '@/app/components/ShareKit';
+import NativeShareButton from '@/app/components/NativeShareButton';
 import BadgeEmbed from '@/app/components/BadgeEmbed';
 
 export const dynamic = 'force-dynamic';
@@ -141,7 +142,8 @@ export default function AdPage({ params }: AdPageProps) {
           <p className="text-sm text-white/80 tabular-nums">{clicksLabel(ad.clicks)}</p>
         </div>
         {/* getPublicAdById so devolve anuncio no ar (LIVE_AD_SQL, mesmo criterio de isLiveRow) */}
-        <ShareOnX adId={ad.orderId} pixels={ad.pixels} variant="visitante" className="self-start" />
+        <NativeShareButton adId={ad.orderId} altText={ad.altText} className="self-start" />
+        <ShareKit adId={ad.orderId} pixels={ad.pixels} published variant="visitante" />
         <section aria-labelledby="badge-title" className="flex flex-col gap-3 border-t border-white/20 pt-5">
           <h2 id="badge-title" className="text-xl font-bold text-balance">Tem site? Coloque o selo</h2>
           <p className="text-sm text-white/90 text-pretty">

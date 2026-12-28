@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import type { GridBlock } from '../lib/db';
 import { AD_CARD_IMAGE_MAX, SMOOTH_MIN_SCALE } from '../lib/constants.ts';
 import { adClickPath } from '../lib/ad-rules.ts';
+import { trackAnuncioCardAbriuPagina } from '../lib/analytics-anuncio.ts';
 
 export interface AdTooltipTarget {
   block: GridBlock;
@@ -66,6 +67,15 @@ function PublishedContent({ block, domain, pinned }: { block: GridBlock; domain:
           className="block w-full text-center bg-brand-yellow text-stone-950 font-bold rounded-lg px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-yellow"
         >
           Visitar site
+        </a>
+      )}
+      {pinned && (
+        <a
+          href={`/a/${encodeURIComponent(block.id)}`}
+          onClick={trackAnuncioCardAbriuPagina}
+          className="flex min-h-10 w-full items-center justify-center rounded-lg border border-stone-500 px-3 py-2 text-center font-bold text-white hover:bg-stone-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-yellow"
+        >
+          Ver anúncio e compartilhar
         </a>
       )}
     </div>

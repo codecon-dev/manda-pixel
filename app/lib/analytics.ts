@@ -5,7 +5,7 @@
 import { MAX_ORDER_PIXELS } from './order-limits.ts';
 import type { ImagePrepMotivo } from '../../types/image-prep.ts';
 import type { PainelEtapaProps } from '../../types/panel-stage.ts';
-import type { ShareKitChannel } from '../../types/share.ts';
+import type { ShareKitChannel, ShareOrigin } from '../../types/share.ts';
 import type { GridReadyDiag } from '../../types/grid-ready.ts';
 import { panelExitEventName } from './panel-stage.ts';
 import { erroJsCategoria, erroJsEventName } from './erro-categoria.ts';
@@ -53,7 +53,7 @@ export interface AnuncioPublicadoProps {
   pixels: number;
 }
 
-function captureSafe(eventName: string, properties: Record<string, unknown>): void {
+export function captureSafe(eventName: string, properties: Record<string, unknown>): void {
   if (typeof window === 'undefined') return;
   try {
     if (window.posthog && typeof window.posthog.capture === 'function') {
@@ -202,8 +202,8 @@ export function trackSharePosicao(props: { x: number; y: number }): void {
 }
 
 /** Kit de divulgacao: o canal vai no nome do evento (compartilhar_x, _linkedin, _whatsapp, _copiar). */
-export function trackCompartilhar(canal: ShareKitChannel): void {
-  captureSafe(`compartilhar_${canal}`, { origem: 'obrigado' });
+export function trackCompartilhar(canal: ShareKitChannel, origem: ShareOrigin = 'obrigado'): void {
+  captureSafe(`compartilhar_${canal}`, { origem });
 }
 
 /** Pagina /previa: so acao, posicao e lado do quadrado (nada da imagem). */

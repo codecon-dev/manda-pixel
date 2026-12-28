@@ -4,6 +4,10 @@ import {
   adShareUrl,
   buildShareUrl,
   linkedinShareUrl,
+  nativeShareData,
+  NATIVE_SHARE_FALLBACK_TITLE,
+  NATIVE_SHARE_TITLE_MAX,
+  VISITOR_SHARE_TEXT,
   shareText,
   whatsappShareUrl,
   LINKEDIN_SHARE_URL,
@@ -34,7 +38,7 @@ test('texto do comprador traz o numero de pixels', () => {
 
 test('texto do visitante e fixo', () => {
   const url = parse(buildShareUrl({ adId: 'abc123', pixels: 2500, variant: 'visitante' }));
-  assert.equal(url.searchParams.get('text'), 'Olha esse anúncio no Manda Pixel, o mural de 1 milhão de pixels');
+  assert.equal(url.searchParams.get('text'), 'Olha esse anúncio no Manda Pixel, 1 milhão de pixels a R$ 1');
   assert.equal(url.searchParams.get('text'), shareText('visitante', 1));
 });
 
@@ -108,4 +112,31 @@ test('WhatsApp: texto do comprador + link com ref whatsapp, tudo codificado', ()
   assert.doesNotMatch(query, /[ áãéíóú:\/?&]/);
   assert.match(query, /%3Fref%3Dcompartilhar-whatsapp$/);
   assert.equal(query.split('&').length, 1);
+});
+
+test('WhatsApp do visitante usa o texto do visitante e o mesmo ref', () => {
+  const url = parse(whatsappShareUrl('abc123', 2500, 'visitante'));
+  assert.equal(url.searchParams.get('text'), `${VISITOR_SHARE_TEXT} ${adShareUrl('abc123', 'whatsapp')}`);
+  assert.doesNotMatch(url.searchParams.get('text') ?? '', /2\.500/);
+});
+
+test('nativeShareData: título do anúncio, texto do visitante e ref nativo', () => {
+  const data = nativeShareData('abc123', '  Padaria do Zé ');
+  assert.equal(data.title, 'Padaria do Zé');
+  assert.equal(data.text, 'Olha esse anúncio no Manda Pixel, 1 milhão de pixels a R$ 1');
+  const url = parse(data.url);
+  assert.equal(`${url.origin}${url.pathname}`, `${SITE_URL}/a/abc123`);
+  assert.equal(url.searchParams.get('ref'), 'compartilhar-nativo');
+});
+
+test('nativeShareData: sem texto usa título padrão; texto longo é cortado', () => {
+  assert.equal(nativeShareData('a', null).title, NATIVE_SHARE_FALLBACK_TITLE);
+  assert.equal(nativeShareData('a', '   ').title, NATIVE_SHARE_FALLBACK_TITLE);
+  assert.equal(nativeShareData('a', 'x'.repeat(500)).title.length, NATIVE_SHARE_TITLE_MAX);
+});
+
+test('nativeShareData: id com caractere especial não injeta parâmetro', () => {
+  const url = parse(nativeShareData('a?ref=x&b=1', null).url);
+  assert.equal(url.searchParams.get('ref'), 'compartilhar-nativo');
+  assert.equal(Array.from(url.searchParams.keys()).length, 1);
 });

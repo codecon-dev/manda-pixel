@@ -3,8 +3,9 @@
 import { useRef, useState } from 'react';
 import BadgeEmbed from '@/app/components/BadgeEmbed';
 import { trackCompartilhar } from '@/app/lib/analytics';
+import { trackAnuncioCompartilhar } from '@/app/lib/analytics-anuncio';
 import { adShareUrl, buildShareUrl, linkedinShareUrl, whatsappShareUrl } from '@/app/lib/share';
-import type { ShareKitChannel } from '@/types/share';
+import type { ShareKitChannel, ShareOrigin, ShareVariant } from '@/types/share';
 
 const COPIED_FEEDBACK_MS = 2000;
 
@@ -16,26 +17,33 @@ type ShareKitProps = {
   pixels: number;
   /** Anúncio já publicado: mostra o selo; senão, avisa que ele vem depois. */
   published: boolean;
+  /** 'visitante' (página /a/[id]): texto de quem divulga anúncio alheio, sem selo. Padrão: 'comprador'. */
+  variant?: ShareVariant;
 };
 
 type IntentLink = { canal: Exclude<ShareKitChannel, 'copiar'>; label: string; aria: string; href: string };
 
-function intentLinks(adId: string, pixels: number): IntentLink[] {
+function intentLinks(adId: string, pixels: number, variant: ShareVariant): IntentLink[] {
   return [
-    { canal: 'x', label: 'Postar no X', aria: 'Postar no X, abre em nova aba', href: buildShareUrl({ adId, pixels, variant: 'comprador' }) },
+    { canal: 'x', label: 'Postar no X', aria: 'Postar no X, abre em nova aba', href: buildShareUrl({ adId, pixels, variant }) },
     { canal: 'linkedin', label: 'Postar no LinkedIn', aria: 'Postar no LinkedIn, abre em nova aba', href: linkedinShareUrl(adId) },
-    { canal: 'whatsapp', label: 'Mandar no WhatsApp', aria: 'Mandar no WhatsApp, abre em nova aba', href: whatsappShareUrl(adId, pixels) },
+    { canal: 'whatsapp', label: 'Mandar no WhatsApp', aria: 'Mandar no WhatsApp, abre em nova aba', href: whatsappShareUrl(adId, pixels, variant) },
   ];
 }
 
-function CopyLinkButton({ adId }: { adId: string }) {
+function originOf(variant: ShareVariant): ShareOrigin {
+  return variant === 'visitante' ? 'anuncio' : 'obrigado';
+}
+
+function CopyLinkButton({ adId, variant }: { adId: string; variant: ShareVariant }) {
   const link = adShareUrl(adId, 'copiar');
   const [copied, setCopied] = useState(false);
   const [showFallback, setShowFallback] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   async function copyLink() {
-    trackCompartilhar('copiar');
+    trackCompartilhar('copiar', originOf(variant));
+    if (variant === 'visitante') trackAnuncioCompartilhar('copiar');
     try {
       await navigator.clipboard.writeText(link);
       setCopied(true);
@@ -49,7 +57,7 @@ function CopyLinkButton({ adId }: { adId: string }) {
 
   return (
     <>
-      <button type="button" onClick={copyLink} aria-label="Copiar o link do seu anúncio" className={BUTTON_CLASS}>
+      <button type="button" onClick={copyLink} aria-label={variant === 'visitante' ? 'Copiar o link do anúncio' : 'Copiar o link do seu anúncio'} className={BUTTON_CLASS}>
         <span aria-live="polite">{copied ? 'Link copiado' : 'Copiar link'}</span>
       </button>
       {showFallback && (
@@ -57,7 +65,7 @@ function CopyLinkButton({ adId }: { adId: string }) {
           ref={inputRef}
           readOnly
           value={link}
-          aria-label="Link do seu anúncio"
+          aria-label={variant === 'visitante' ? 'Link do anúncio' : 'Link do seu anúncio'}
           onFocus={(event) => event.currentTarget.select()}
           className="col-span-2 w-full rounded-lg border border-stone-300 bg-stone-50 p-2 font-mono text-xs text-stone-900 sm:col-span-4"
         />
@@ -84,30 +92,34 @@ function BadgeBlock({ adId, published }: { adId: string; published: boolean }) {
   );
 }
 
-/** Kit de divulgação do comprador: X, LinkedIn, WhatsApp e copiar link, cada um com ?ref= próprio. */
-export default function ShareKit({ adId, pixels, published }: ShareKitProps) {
+/** Kit de divulgação (comprador ou visitante): X, LinkedIn, WhatsApp e copiar link, cada um com ?ref= próprio. */
+export default function ShareKit({ adId, pixels, published, variant = 'comprador' }: ShareKitProps) {
+  const visitor = variant === 'visitante';
   return (
-    <section aria-labelledby="share-kit-title" className="mt-4 flex flex-col gap-3 text-left">
-      <h2 id="share-kit-title" className="text-sm font-black text-stone-950 text-balance">
-        Conte que você está na grade
+    <section aria-labelledby="share-kit-title" className={`${visitor ? '' : 'mt-4 '}flex flex-col gap-3 text-left`}>
+      <h2 id="share-kit-title" className={`font-black text-balance ${visitor ? 'text-xl text-white' : 'text-sm text-stone-950'}`}>
+        {visitor ? 'Mande esse anúncio pra alguém' : 'Conte que você está na grade'}
       </h2>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {intentLinks(adId, pixels).map((item) => (
+        {intentLinks(adId, pixels, variant).map((item) => (
           <a
             key={item.canal}
             href={item.href}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={item.aria}
-            onClick={() => trackCompartilhar(item.canal)}
+            onClick={() => {
+              trackCompartilhar(item.canal, originOf(variant));
+              if (visitor && item.canal === 'whatsapp') trackAnuncioCompartilhar('whatsapp');
+            }}
             className={BUTTON_CLASS}
           >
             {item.label}
           </a>
         ))}
-        <CopyLinkButton adId={adId} />
+        <CopyLinkButton adId={adId} variant={variant} />
       </div>
-      <BadgeBlock adId={adId} published={published} />
+      {!visitor && <BadgeBlock adId={adId} published={published} />}
     </section>
   );
 }

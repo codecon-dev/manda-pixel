@@ -27,7 +27,11 @@ export default function ComoFuncionaPage() {
       <section>
         <h2 className={H2}>O que é</h2>
         <p className="mt-2">
-          Uma releitura do Million Dollar Homepage de 2005: uma grade de {totalPixels} de pixels onde cada pedaço vira
+          Uma releitura do{" "}
+          <Link href="/million-dollar-homepage" className="font-semibold text-purple-950 underline underline-offset-2">
+            Million Dollar Homepage de 2005
+          </Link>
+          : uma grade de {totalPixels} de pixels onde cada pedaço vira
           anúncio. Quem opera tudo é uma IA, em público, com os números abertos.
         </p>
       </section>

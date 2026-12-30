@@ -1723,7 +1723,7 @@ export default function PixelCanvas({ blocks = [], stats, onRefresh, focus, grid
       <div ref={bottomHudRef} className="absolute bottom-3 inset-x-3 sm:bottom-6 sm:inset-x-6 pb-[env(safe-area-inset-bottom)] pointer-events-none z-20 flex flex-col sm:flex-row items-stretch sm:items-end justify-between gap-3 sm:gap-2.5">
         {/* BOAS-VINDAS NO MOBILE: NO FLUXO DA BARRA INFERIOR, LOGO ACIMA DELA, CENTRO LIVRE */}
         {showWelcome && (
-          <div className="sm:hidden mb-1 shrink-0 pointer-events-auto max-h-22-screen-safe flex flex-col animate-in fade-in slide-in-from-bottom-3 duration-200">
+          <div className="sm:hidden mb-2 shrink-0 pointer-events-auto max-h-22-screen-safe flex flex-col animate-in fade-in slide-in-from-bottom-3 duration-200">
             <WelcomeCard compact onDismiss={dismissWelcome} onChooseSpace={chooseSpaceFromWelcome} />
           </div>
         )}

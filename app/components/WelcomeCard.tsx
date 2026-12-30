@@ -19,7 +19,7 @@ function CompactWelcome({ onDismiss, onChooseSpace }: Omit<WelcomeCardProps, 'co
   return (
     <div className="bg-white border-2 border-brand-purple/20 shadow-md rounded-2xl p-2.5 text-stone-900 flex flex-col gap-1">
       <div className="flex items-center justify-between gap-2 shrink-0">
-        <h2 className="min-w-0 truncate text-sm font-extrabold text-stone-950 leading-tight">{HOOK_TITLE}</h2>
+        <h2 className="min-w-0 whitespace-normal break-words py-0.5 text-sm font-extrabold text-stone-950 leading-snug">{HOOK_TITLE}</h2>
         <button
           onClick={onDismiss}
           className="shrink-0 size-10 -my-2.5 -mr-2 flex items-center justify-center text-stone-700 hover:text-stone-900 font-bold text-sm rounded-lg hover:bg-stone-100 transition leading-none"

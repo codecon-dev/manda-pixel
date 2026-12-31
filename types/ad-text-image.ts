@@ -12,3 +12,9 @@ export interface FitTextResult {
   /** Altura de cada linha, em px. */
   lineHeightPx: number;
 }
+
+/** Como o anúncio ganha imagem: arquivo enviado ou texto desenhado no navegador. */
+export type AdImageMode = 'enviar' | 'texto';
+
+/** Valor de image_mode nos eventos de medição. */
+export type ImageModeProp = 'texto' | 'arquivo';

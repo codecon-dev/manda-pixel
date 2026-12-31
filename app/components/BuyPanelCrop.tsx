@@ -25,6 +25,8 @@ interface BuyPanelCropProps {
   onCroppedChange: (dataUrl: string | null) => void;
   /** Anúncio criado com texto: o texto digitado. */
   onTextUsed: (text: string) => void;
+  /** Modo atual (também avisado na abertura), para a medição. */
+  onModeChange: (mode: AdImageMode) => void;
   /** Título do anúncio, se já preenchido (texto inicial do modo "Criar com texto"). */
   title: string;
   error?: string;
@@ -35,10 +37,11 @@ export default function BuyPanelCrop({
   targetH,
   onCroppedChange,
   onTextUsed,
+  onModeChange,
   title,
   error,
 }: BuyPanelCropProps) {
-  const [mode, setMode] = useState<AdImageMode>('enviar');
+  const [mode, setMode] = useState<AdImageMode>('texto');
   const textGeneratedSent = useRef(false);
   const [blankWarning, setBlankWarning] = useState<boolean>(false);
   const [imgObj, setImgObj] = useState<HTMLImageElement | null>(null);
@@ -124,6 +127,8 @@ export default function BuyPanelCrop({
     setCropOffset(ZERO_OFFSET);
     onCroppedChange(null);
   };
+
+  useEffect(() => onModeChange(mode), [mode, onModeChange]);
 
   const handleModeChange = (next: AdImageMode) => {
     if (next === mode) return;

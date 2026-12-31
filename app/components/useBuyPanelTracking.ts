@@ -17,12 +17,14 @@ export function useBuyPanelTracking(isOpen: boolean, pixels: number, progress: B
   const pendingCloseRef = useRef<number | null>(null);
   const pixelsRef = useRef(pixels);
   const hasImageRef = useRef(progress.hasImage);
+  const imageModeRef = useRef(progress.imageMode);
   const { resetStage, advanceStage, sendStage, markSwapPlace } = usePanelStage();
 
   useEffect(() => {
     pixelsRef.current = pixels;
     hasImageRef.current = progress.hasImage;
-  }, [pixels, progress.hasImage]);
+    imageModeRef.current = progress.imageMode;
+  }, [pixels, progress.hasImage, progress.imageMode]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -41,7 +43,7 @@ export function useBuyPanelTracking(isOpen: boolean, pixels: number, progress: B
         if (checkoutStartedRef.current || closeSentRef.current) return;
         closeSentRef.current = true;
         capturePanelClosed({ pixels: pixelsRef.current, comImagem: hasImageRef.current });
-        sendStage(pixelsRef.current);
+        sendStage(pixelsRef.current, undefined, imageModeRef.current);
       }, 0);
     };
   }, [isOpen, resetStage, sendStage]);
@@ -53,7 +55,7 @@ export function useBuyPanelTracking(isOpen: boolean, pixels: number, progress: B
     if (checkoutStartedRef.current) return;
     checkoutStartedRef.current = true;
     advanceStage('checkout');
-    sendStage(pixelsRef.current, 'checkout');
+    sendStage(pixelsRef.current, 'checkout', imageModeRef.current);
   }, [advanceStage, sendStage]);
 
   const trackLocalBlock = useCallback((motivo: MotivoBloqueioLocal) => {

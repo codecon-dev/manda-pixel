@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { cropScale } from '../lib/crop-scale.ts';
 import { chooseTextColor, fitText, initials, usesInitials } from '../lib/ad-text-image.ts';
+import { resolveAdText } from '../lib/ad-text-default.ts';
 import { AD_TEXT_BACKGROUNDS, AD_TEXT_MAX } from '../lib/constants.ts';
 import CropFrame from './CropFrame';
 
@@ -14,7 +15,7 @@ const FOCUS_RING =
 interface AdTextImageMakerProps {
   blockW: number;
   blockH: number;
-  /** Título do anúncio, se já preenchido: vira o texto inicial. */
+  /** Título do anúncio: vira o texto enquanto a pessoa não editar o campo de texto. */
   defaultText: string;
   onCroppedChange: (dataUrl: string | null) => void;
   /** Chamado quando uma imagem é gerada (o pai conta só a primeira). */
@@ -59,7 +60,9 @@ export default function AdTextImageMaker({
   onGenerated,
   onTextCommit,
 }: AdTextImageMakerProps) {
-  const [text, setText] = useState(() => defaultText.slice(0, AD_TEXT_MAX));
+  // null = ainda não editou: o texto acompanha o título
+  const [edited, setEdited] = useState<string | null>(null);
+  const text = resolveAdText(edited, defaultText);
   const [background, setBackground] = useState<string>(AD_TEXT_BACKGROUNDS[0].hex);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const callbacks = useRef({ onCroppedChange, onGenerated });
@@ -103,7 +106,7 @@ export default function AdTextImageMaker({
           type="text"
           maxLength={AD_TEXT_MAX}
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => setEdited(e.target.value)}
           onBlur={() => text.trim() && onTextCommit(text.trim())}
           placeholder="Ex: Padaria do Zé"
           className="w-full min-h-11 px-3 py-2 rounded-xl border border-stone-300 bg-white text-stone-900 placeholder:text-stone-600 focus:outline-none focus:ring-2 focus:ring-purple-700 font-medium text-base sm:text-xs"

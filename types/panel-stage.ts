@@ -1,3 +1,5 @@
+import type { ImageModeProp } from './ad-text-image.ts';
+
 /** Etapas do painel de compra, da menor para a maior. */
 export type PanelStage = 'abriu' | 'imagem' | 'titulo' | 'link' | 'termos' | 'checkout';
 
@@ -9,4 +11,6 @@ export interface PainelEtapaProps {
   pixels: number;
   segundosAberto: number;
   motivo: PanelEndReason;
+  /** Como o anúncio ganhou imagem (texto ou arquivo), se o painel informou. */
+  imageMode?: ImageModeProp;
 }

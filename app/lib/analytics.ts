@@ -4,6 +4,7 @@
 
 import { MAX_ORDER_PIXELS } from './order-limits.ts';
 import type { ImagePrepMotivo } from '../../types/image-prep.ts';
+import type { ImageModeProp } from '../../types/ad-text-image.ts';
 import type { PainelEtapaProps } from '../../types/panel-stage.ts';
 import type { ShareKitChannel, ShareOrigin } from '../../types/share.ts';
 import type { GridReadyDiag } from '../../types/grid-ready.ts';
@@ -38,6 +39,7 @@ export interface CheckoutIniciadoProps {
   orderId: string;
   pixels: number;
   value: number;
+  imageMode?: ImageModeProp;
 }
 
 /** Status do pedido lido no retorno do checkout. */
@@ -78,6 +80,7 @@ export function trackCheckoutIniciado(props: CheckoutIniciadoProps): void {
     orderId: props.orderId,
     pixels: props.pixels,
     value: props.value,
+    ...(props.imageMode ? { image_mode: props.imageMode } : {}),
   });
 }
 
@@ -150,6 +153,7 @@ export function capturePanelStage(props: PainelEtapaProps): void {
     pixels: props.pixels,
     segundos_aberto: props.segundosAberto,
     motivo: props.motivo,
+    ...(props.imageMode ? { image_mode: props.imageMode } : {}),
   };
   captureSafe('painel_etapa', eventProps);
   captureSafe(panelExitEventName(props.etapa), { ...eventProps });

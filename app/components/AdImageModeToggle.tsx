@@ -2,11 +2,13 @@
 
 import React from 'react';
 
-export type AdImageMode = 'enviar' | 'texto';
+import type { AdImageMode } from '../../types/ad-text-image.ts';
+
+export type { AdImageMode };
 
 const OPTIONS: ReadonlyArray<{ mode: AdImageMode; label: string }> = [
-  { mode: 'enviar', label: 'Enviar imagem' },
   { mode: 'texto', label: 'Criar com texto' },
+  { mode: 'enviar', label: 'Tenho um logo' },
 ];
 
 interface AdImageModeToggleProps {

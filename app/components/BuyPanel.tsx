@@ -2,6 +2,8 @@
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import BuyPanelCrop from './BuyPanelCrop';
+import { imageModeProp } from '../lib/ad-text-default.ts';
+import type { AdImageMode } from '../../types/ad-text-image.ts';
 import { validateAdInput, normalizeLink, ModerationResult } from '../lib/moderation';
 import { motivoDoBloqueio } from '../lib/block-reason';
 import { trackCheckoutIniciado, captureCheckoutError } from '../lib/analytics';
@@ -43,6 +45,7 @@ export default function BuyPanel({
   const [linkUrl, setLinkUrl] = useState('');
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [croppedImage, setCroppedImage] = useState<string | null>(null);
+  const [imageMode, setImageMode] = useState<AdImageMode>('texto');
   const [touched, setTouched] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -80,6 +83,7 @@ export default function BuyPanel({
     hasImage: Boolean(croppedImage),
     titleOk: !moderation.fieldErrors.title,
     termsOk: acceptedTerms,
+    imageMode: imageModeProp(imageMode),
   });
   const linkOk = linkUrl.trim() !== '' && !moderation.fieldErrors.linkUrl;
   const { trackLinkOk } = tracking;
@@ -143,6 +147,7 @@ export default function BuyPanel({
         orderId: data.orderId,
         pixels: data.pixels,
         value: data.value,
+        imageMode: imageModeProp(imageMode),
       });
 
       if (onSubmit) {
@@ -273,6 +278,7 @@ export default function BuyPanel({
               targetW={selection.w}
               targetH={selection.h}
               onCroppedChange={handleCroppedChange}
+              onModeChange={setImageMode}
               onTextUsed={(text) => setTitle((prev) => (prev.trim() ? prev : text))}
               title={title}
               error={touched ? moderation.fieldErrors.image : undefined}

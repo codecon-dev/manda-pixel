@@ -36,6 +36,7 @@ import { drawGridLines } from '../lib/grid-lines.ts';
 import { exceedsOrderLimit, ORDER_LIMIT_MSG } from '../lib/order-limits.ts';
 import { cellChanged, computeCanvasDpr, type CellKey } from '../lib/canvas-perf.ts';
 import { soldPercentLabel } from '../lib/percent.ts';
+import { PRESETS } from '../lib/presets.ts';
 
 interface Point {
   x: number;
@@ -74,13 +75,6 @@ function coveredFromBottom(el: HTMLElement | null, viewportHeight: number): numb
   if (!rect || rect.height === 0) return 0;
   return Math.max(0, viewportHeight - rect.top);
 }
-
-export const PRESETS = [
-  { w: 5, h: 5, label: '5×5', price: 25 },
-  { w: 10, h: 10, label: '10×10', price: 100 },
-  { w: 20, h: 20, label: '20×20', price: 400 },
-  { w: 50, h: 20, label: '50×20', price: 1000 },
-];
 
 export function isAreaFree(
   x: number,

@@ -72,6 +72,7 @@ export const SITE_URL = process.env.PUBLIC_URL ?? "https://mandapixel.com.br";
 export const PIXEL_PRICE_BRL = 1;
 export const TOTAL_PIXELS = 1_000_000;
 export const GOAL_BRL = 1_000_000;
+export const GOAL_DEADLINE_LABEL = "15/10/2027";
 
 // Lado mínimo e múltiplo do bloco (espelha a regra de isAreaAvailable em db.ts) e minutos de reserva
 export const BLOCK_SIZE = 5;

@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/previa`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${SITE_URL}/como-funciona`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${SITE_URL}/million-dollar-homepage`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${SITE_URL}/onde-divulgar-saas`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/anunciantes`, changeFrequency: "daily", priority: 0.7 },
     { url: `${SITE_URL}/termos`, changeFrequency: "monthly", priority: 0.3 },
     { url: `${SITE_URL}/privacidade`, changeFrequency: "monthly", priority: 0.3 },

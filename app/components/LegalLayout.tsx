@@ -10,6 +10,7 @@ const FOOTER_LINKS = [
   { href: "/", label: "Início" },
   { href: "/como-funciona", label: "Como funciona" },
   { href: "/million-dollar-homepage", label: "A história do original de 2005" },
+  { href: "/onde-divulgar-saas", label: "Onde divulgar seu SaaS" },
   { href: "/termos", label: "Termos" },
   { href: "/privacidade", label: "Privacidade" },
   { href: "/diario", label: "Diário" },
